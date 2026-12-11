@@ -9,7 +9,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>Bannerlord.ReinforcementTracker</AssemblyName>
     <RootNamespace>Bannerlord.ReinforcementTracker</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>yinlb</Authors>
     <Product>Reinforcement Tracker</Product>
     <OutputPath>dist\bin\Win64_Shipping_Client\</OutputPath>
