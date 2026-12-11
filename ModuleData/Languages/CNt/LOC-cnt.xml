@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="繁體中文" />
+  </tags>
+  <strings>
+    <string id="RT_Header" text="援軍追蹤" />
+    <string id="RT_Title" text="援軍追蹤 ({COUNT})" />
+    <string id="RT_NoCandidates" text="（無候選部隊）" />
+    <string id="RT_More" text="（另有 {COUNT} 條）" />
+    <string id="RT_CoreNotFound" text="未找到 RS_Core（Reinforcement System 是否已載入？）" />
+    <string id="RT_ReadFailed" text="讀取失敗" />
+    <string id="RT_NoList" text="沒有候選列表" />
+    <string id="RT_Unknown" text="？" />
+    <string id="RT_SideAttacker" text="進攻方" />
+    <string id="RT_SideDefender" text="防守方" />
+    <string id="RT_ToggleHint" text="{KEY}：開關" />
+    <string id="RT_KeyCategory" text="援軍追蹤" />
+    <string id="RT_KeyName" text="開關追蹤面板" />
+    <string id="RT_KeyDesc" text="在戰鬥中顯示或隱藏援軍追蹤面板。" />
+  </strings>
+</base>

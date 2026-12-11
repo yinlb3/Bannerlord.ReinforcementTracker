@@ -1,0 +1,21 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+dist/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# Local logs
+*.log
+
+# Office documents
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.pdf

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Reinforcement Tracker" />
+  <Id value="Bannerlord.ReinforcementTracker" />
+  <Version value="v0.1.0" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" />
+    <DependedModule Id="Bannerlord.Harmony" />
+    <DependedModule Id="SandBoxCore" />
+    <DependedModule Id="Sandbox" />
+    <DependedModule Id="CustomBattle" />
+    <DependedModule Id="ReinforcementSystem" Optional="true" />
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="Bannerlord.ReinforcementTracker" />
+      <DLLName value="Bannerlord.ReinforcementTracker.dll" />
+      <SubModuleClassType value="Bannerlord.ReinforcementTracker.Main" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+</Module>

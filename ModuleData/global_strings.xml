@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+  <string
+    id="str_key_category_name.ReinforcementTracker"
+    text="{=RT_KeyCategory}Reinforcement Tracker" />
+  <string
+    id="str_key_name.ReinforcementTracker_500"
+    text="{=RT_KeyName}Toggle tracker panel" />
+  <string
+    id="str_key_description.ReinforcementTracker_500"
+    text="{=RT_KeyDesc}Shows or hides the reinforcement tracker panel in a mission." />
+</strings>

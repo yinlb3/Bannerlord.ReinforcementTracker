@@ -1,0 +1,21 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren"
+            SuggestedWidth="560"
+            HorizontalAlignment="Left" VerticalAlignment="Top"
+            MarginLeft="40" MarginTop="120"
+            Sprite="BlankWhiteSquare_9" Color="#000000CC"
+            DoNotAcceptEvents="true"
+            IsVisible="@IsVisible">
+      <Children>
+        <RichTextWidget WidthSizePolicy="StretchToParent"
+                        HeightSizePolicy="CoverChildren"
+                        MarginLeft="12" MarginTop="10"
+                        MarginRight="12" MarginBottom="10"
+                        Brush="AgentHUD.Interaction.Text"
+                        Text="@Text"
+                        DoNotAcceptEvents="true" />
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>
