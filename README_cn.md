@@ -51,21 +51,22 @@ Gauntlet prefab 加载失败时，按热键改为把同样的内容输出到信�
 
 ## 构建
 
-需要 .NET SDK；`net472` 引用程序集由 `Microsoft.NETFramework.ReferenceAssemblies`
-包引用提供，无需安装 Visual Studio 目标包。
+只需要 .NET SDK：`net472` 引用程序集由 `Microsoft.NETFramework.ReferenceAssemblies`
+包提供，Harmony 从 NuGet 取（`Lib.Harmony`，仅编译期），所以没装游戏的机器也能构建。
 
-游戏程序集由三个属性解析，均可在命令行覆盖：
-
-- `BannerlordBin` → `<游戏目录>\bin\Win64_Shipping_Client`
-- `NativeBin` → `<游戏目录>\Modules\Native\bin\Win64_Shipping_Client`
-- `HarmonyBin` → `<游戏目录>\Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client`
+游戏安装根目录是 `GameFolder`，依次回落到 `BANNERLORD_GAME_DIR` 环境变量与默认
+Steam 路径：
 
 ```
-dotnet build -c Release /p:BannerlordBin="D:\...\bin\Win64_Shipping_Client"
+dotnet build -c Release
+dotnet build -c Release -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
 ```
 
-`dist\` 即模块根目录：构建会把 `SubModule.xml`、`bin\Win64_Shipping_Client`、
-`GUI\Prefabs`、`ModuleData` 复制进去。
+`dist\` 即模块根目录：构建把 `SubModule.xml`（其中 `$version$` 取自项目 `<Version>`）、
+`bin\Win64_Shipping_Client`、`GUI\Prefabs`、`ModuleData` 组装进去。
+
+加 `-p:DeployToGame=true` 会把组装好的模块再复制到 `<GameFolder>\Modules`；
+改 `DeployRoot` 可把复制目标指到别处做测试。
 
 ## 本地化
 
@@ -80,6 +81,6 @@ dotnet build -c Release /p:BannerlordBin="D:\...\bin\Win64_Shipping_Client"
 
 ## 作者
 
-- **Author**: yinlb<yinlb3@foxmail.com>
+- **Author**: yinlb (yinlb3@foxmail.com)
 
 Last Updated: 2026-12-11

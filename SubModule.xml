@@ -2,7 +2,7 @@
 <Module>
   <Name value="Reinforcement Tracker" />
   <Id value="Bannerlord.ReinforcementTracker" />
-  <Version value="v0.1.0" />
+  <Version value="$version$" />
   <ModuleCategory value="Singleplayer" />
   <ModuleType value="Community" />
   <DependedModules>
