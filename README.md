@@ -57,23 +57,25 @@ per session.
 
 ## Building
 
-Requires the .NET SDK; the `net472` reference assemblies come from the
-`Microsoft.NETFramework.ReferenceAssemblies` package reference, so no
-Visual Studio targeting pack is needed.
+Requires only the .NET SDK: the `net472` reference assemblies come from the
+`Microsoft.NETFramework.ReferenceAssemblies` package and Harmony is pulled from
+NuGet (`Lib.Harmony`, compile-only), so a machine without the game installed
+can still build.
 
-Game assemblies are resolved from three properties, all overridable on the
-command line:
-
-- `BannerlordBin` - `<game>\bin\Win64_Shipping_Client`
-- `NativeBin` - `<game>\Modules\Native\bin\Win64_Shipping_Client`
-- `HarmonyBin` - `<game>\Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client`
+The game install root is `GameFolder`, which falls back to the
+`BANNERLORD_GAME_DIR` environment variable and then to the default Steam path:
 
 ```
-dotnet build -c Release /p:BannerlordBin="D:\...\bin\Win64_Shipping_Client"
+dotnet build -c Release
+dotnet build -c Release -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
 ```
 
-`dist\` is the module root: the build copies `SubModule.xml`,
-`bin\Win64_Shipping_Client`, `GUI\Prefabs` and `ModuleData` into it.
+`dist\` is the module root: the build assembles `SubModule.xml` (its
+`$version$` is taken from the project's `<Version>`), `bin\Win64_Shipping_Client`,
+`GUI\Prefabs` and `ModuleData` into it.
+
+`-p:DeployToGame=true` also copies the assembled folder into
+`<GameFolder>\Modules`; override `DeployRoot` to test the copy elsewhere.
 
 ## Localisation
 
@@ -91,6 +93,6 @@ exception being thrown.
 
 ## Author
 
-- **Author**: yinlb<yinlb3@foxmail.com>
+- **Author**: yinlb (yinlb3@foxmail.com)
 
 Last Updated: 2026-12-11
