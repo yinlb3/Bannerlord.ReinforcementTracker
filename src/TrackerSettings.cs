@@ -46,10 +46,22 @@ namespace Bannerlord.ReinforcementTracker
         public bool ShowDistance { get; set; } = true;
 
         [SettingPropertyGroup("{=RT_SettingsGroupColumns}Columns", GroupOrder = 0)]
-        [SettingPropertyBool("{=RT_SettingsShowState}Show state",
+        [SettingPropertyBool("{=RT_SettingsShowShare}Show strength share",
             Order = 3, RequireRestart = false,
-            HintText = "{=RT_SettingsShowStateHint}Show whether the party is still a candidate, already inbound or queued to spawn.")]
-        public bool ShowState { get; set; } = true;
+            HintText = "{=RT_SettingsShowShareHint}Show the share of the battle strength the party's side would hold after it joins.")]
+        public bool ShowShare { get; set; } = true;
+
+        [SettingPropertyGroup("{=RT_SettingsGroupColumns}Columns", GroupOrder = 0)]
+        [SettingPropertyBool("{=RT_SettingsShowClan}Show clan",
+            Order = 4, RequireRestart = false,
+            HintText = "{=RT_SettingsShowClanHint}Show the clan the party belongs to.")]
+        public bool ShowClan { get; set; } = true;
+
+        [SettingPropertyGroup("{=RT_SettingsGroupColumns}Columns", GroupOrder = 0)]
+        [SettingPropertyBool("{=RT_SettingsShowVerdict}Show verdict",
+            Order = 5, RequireRestart = false,
+            HintText = "{=RT_SettingsShowVerdictHint}Show an estimate of whether the party is likely to join, calculated from Reinforcement System's own score functions.")]
+        public bool ShowVerdict { get; set; } = true;
 
         public static TrackerSettings Current
         {

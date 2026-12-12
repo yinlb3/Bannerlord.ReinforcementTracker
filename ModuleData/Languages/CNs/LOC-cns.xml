@@ -14,21 +14,30 @@
     <string id="RT_Unknown" text="？" />
     <string id="RT_ColIndex" text="#" />
     <string id="RT_ColSide" text="阵营" />
+    <string id="RT_ColClan" text="家族" />
     <string id="RT_ColName" text="部队" />
     <string id="RT_ColType" text="类型" />
     <string id="RT_ColMembers" text="人数" />
     <string id="RT_ColDistance" text="距离" />
     <string id="RT_ColTimer" text="倒计时" />
+    <string id="RT_ColShare" text="占比" />
+    <string id="RT_ColVerdict" text="判定" />
     <string id="RT_ColState" text="状态" />
     <string id="RT_StateCandidate" text="候选" />
-    <string id="RT_StateCollected" text="已确认" />
-    <string id="RT_StateQueued" text="已排定" />
+    <string id="RT_StateCollected" text="待平衡" />
+    <string id="RT_StateQueued" text="已加入" />
+    <string id="RT_VerdictUnknown" text="--" />
+    <string id="RT_VerdictHigh" text="很可能" />
+    <string id="RT_VerdictLikely" text="可能" />
+    <string id="RT_VerdictMaybe" text="边缘" />
+    <string id="RT_VerdictUnlikely" text="不太可能" />
     <string id="RT_PartyCaravan" text="商队" />
     <string id="RT_PartyVillager" text="村民" />
     <string id="RT_PartyMilitia" text="民兵" />
+    <string id="RT_PartyPatrol" text="巡逻队" />
     <string id="RT_PartyLord" text="领主" />
-    <string id="RT_PartyBanditBoss" text="匪首" />
-    <string id="RT_PartyBandit" text="匪徒" />
+    <string id="RT_PartyBanditBoss" text="盗匪" />
+    <string id="RT_PartyBandit" text="盗匪" />
     <string id="RT_PartyHero" text="英雄" />
     <string id="RT_PartyGeneric" text="部队" />
     <string id="RT_SettingsDisplayName" text="援军追踪" />
@@ -39,13 +48,29 @@
     <string id="RT_SettingsShowMembersHint" text="显示该部队的兵员数量。" />
     <string id="RT_SettingsShowDistance" text="显示距离" />
     <string id="RT_SettingsShowDistanceHint" text="显示该部队与你在地图上的距离。" />
+    <string id="RT_SettingsShowShare" text="显示战力占比" />
+    <string id="RT_SettingsShowShareHint" text="显示这支部队加入后其所属阵营的战力占比。占比不高于系统门槛时，援军才可能加入。" />
+    <string id="RT_SettingsShowClan" text="显示家族" />
+    <string id="RT_SettingsShowClanHint" text="显示该部队所属的家族。" />
+    <string id="RT_SettingsShowVerdict" text="显示判定" />
+    <string id="RT_SettingsShowVerdictHint" text="按 Reinforcement System 的评分函数估算该部队是否可能加入。" />
     <string id="RT_SettingsShowState" text="显示状态" />
-    <string id="RT_SettingsShowStateHint" text="显示该部队目前是候选、已确认还是已排定生成。" />
+    <string id="RT_SettingsShowStateHint" text="显示该部队目前是候选、待平衡还是已加入。" />
+    <string id="RT_SideFamily" text="家族" />
+    <string id="RT_SideFriendly" text="友方" />
+    <string id="RT_SideEnemy" text="敌方" />
     <string id="RT_SideAttacker" text="进攻方" />
     <string id="RT_SideDefender" text="防守方" />
-    <string id="RT_ToggleHint" text="{KEY}：开关" />
+    <string id="RT_ToggleHint" text="{KEY}：关闭 · PgUp/PgDn 翻页" />
+    <string id="RT_FooterLegend" text="家族=蓝 · 友方=绿 · 敌方=红 · 占比越低越可能加入" />
+    <string id="RT_FooterLegendShare" text="家族=蓝 · 友方=绿 · 敌方=红 · 占比不超过 {LIMIT}% 才可能加入" />
     <string id="RT_KeyCategory" text="援军追踪" />
-    <string id="RT_KeyName" text="开关追踪面板" />
+    <string id="RT_KeyName" text="显示/隐藏援军追踪面板" />
     <string id="RT_KeyDesc" text="在战斗中显示或隐藏援军追踪面板。" />
+    <string id="RT_Page" text="第 {PAGE}/{COUNT} 页" />
+    <string id="RT_KeyPrevPage" text="上一页" />
+    <string id="RT_KeyPrevPageDesc" text="显示援军追踪面板的上一页。" />
+    <string id="RT_KeyNextPage" text="下一页" />
+    <string id="RT_KeyNextPageDesc" text="显示援军追踪面板的下一页。" />
   </strings>
 </base>

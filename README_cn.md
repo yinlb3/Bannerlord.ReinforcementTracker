@@ -13,31 +13,59 @@
 |---|---|---|
 | Mount & Blade II: Bannerlord | 必需 | 仅单人模式 |
 | Bannerlord.Harmony | 必需 | 补丁修改了选项界面，使其列出本模组的键位分类 |
+| Bannerlord.MBOptionScreen | 必需 | 提供设置界面 |
 | Reinforcement System | 必需 | 候选列表在运行时从 `RS_Core` 读取 |
 
 ## 安装
 
 1. 把 `Bannerlord.ReinforcementTracker` 文件夹复制到游戏的 `Modules` 目录。
-2. 在启动器中启用，排在 `Bannerlord.Harmony` 与 `Reinforcement System` 之后。
+2. 在启动器中启用，并排在 `Bannerlord.Harmony` 与 `Reinforcement System` 之后。
+   这个顺序是必需的：候选列表在运行时从 `Reinforcement System` 读取，简体中文的
+   覆盖词条也靠 RT 后加载才能生效。
 3. 进入战斗。
 
 ## 使用
 
 本补丁不添加任何援军。Reinforcement System 已有候选部队时，按热键打开面板，
-可以看到：
+候选按抵达时间由近到远排成表格：
 
-- 每个候选部队一行：序号、部队名、阵营（`进攻方` / `防守方`）、抵达倒计时
-  `mm:ss`
-- 最多 20 行，超出的部分汇总为 `（另有 N 条）`
-- 标题显示候选总数
-- 面板打开时每 0.5 秒重建一次文本
+| 列 | 含义 |
+|---|---|
+| `#` | 序号 |
+| `阵营` | 从玩家视角看：家族（蓝）、友方（绿）、敌方（红） |
+| `家族` | 部队所属家族名 |
+| `部队` | 部队名 |
+| `类型` | 领主、巡逻队、村民、民兵、商队、盗匪；其他类型显示为“部队” |
+| `人数` | 部队人数 |
+| `距离` | 与你在地图上的距离 |
+| `倒计时` | 距离抵达剩余的时间 |
+| `占比` | 该部队加入后其所属阵营的战力占比 |
+| `判定` | 该部队加入可能性的估算 |
+
+`占比`不是自己编的概率，而是按 Reinforcement System 的加入规则
+（`RS_Calculate_Join`）算出来的：已经通过个人评定的候选，只有在加入后本阵营
+战力占比不高于系统门槛时才会真正参战，野战门槛 40%，攻城 35%。占比低于门槛
+显示绿色，超过门槛显示红色。实际判定是按整侧部队一次性进行的，所以单支部队
+的占比是参考值，不是保证。
+
+`判定`直接调用 Reinforcement System 的评分函数（平衡、关系、性格、MCM 倾向值
+和双方战力），和它保持同一套数据；随机 0~10% 的部分无法提前知道，按平均值
+代替。`很可能`、`可能`、`边缘`、`不太可能`只表示部队到达时被判定的倾向。
+
+面板是纯叠加图层，不接管鼠标，角色和视角始终可操作。用两个可改键翻页（默认
+PageUp/PageDown），底部显示当前按键和页码。表格只列出当前候选；部队到达后
+Reinforcement System 会把它从候选中移除，所以不再显示“已加入/已放弃”。
 
 面板是只读的，不会改变谁参战、抵达延迟或 Reinforcement System 的任何设置。
 
+## 设置
+
+`部队` 之后的几列可以在 选项 > 模组设置 > 援军追踪 里关掉。
+
 ### 热键
 
-默认：`[`（`InputKey.OpenBraces`）。`Reinforcement Tracker` 分类会出现在
-选项 > 按键设置 中，可在游戏内改键；面板底部始终显示当前生效的按键。
+默认：`[`（开关）、`PageUp` / `PageDown`（上一页/下一页）。三个键都在
+选项 > 按键设置 的 `Reinforcement Tracker` 分类里，可在游戏内改键。
 
 ### 面板无法绘制时
 
@@ -73,6 +101,10 @@ dotnet build -c Release -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
 - `ModuleData\Languages\CNs`：简体中文
 - `ModuleData\Languages\CNt`：繁体中文
 - 英文文本写在 `src\Texts.cs` 中，作为当前语言缺少词条时的回退
+- `ModuleData\Languages\CNs\LOC-rs-cns.xml`：Reinforcement System 的简体中文
+  文本（复制自 RS V3.0.9）。RS 未部署自己的 `LOC-cns.xml` 时，战斗播报仍能
+  显示中文；RT 在 RS 之后加载，这些词条会优先生效。升级 RS 后请对照新版本
+  同步本文件。
 
 ## 兼容性说明
 
@@ -83,4 +115,4 @@ dotnet build -c Release -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
 
 - **Author**: yinlb (yinlb3@foxmail.com)
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-13
