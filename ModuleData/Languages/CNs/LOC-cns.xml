@@ -12,6 +12,35 @@
     <string id="RT_ReadFailed" text="读取失败" />
     <string id="RT_NoList" text="没有候选列表" />
     <string id="RT_Unknown" text="？" />
+    <string id="RT_ColIndex" text="#" />
+    <string id="RT_ColSide" text="阵营" />
+    <string id="RT_ColName" text="部队" />
+    <string id="RT_ColType" text="类型" />
+    <string id="RT_ColMembers" text="人数" />
+    <string id="RT_ColDistance" text="距离" />
+    <string id="RT_ColTimer" text="倒计时" />
+    <string id="RT_ColState" text="状态" />
+    <string id="RT_StateCandidate" text="候选" />
+    <string id="RT_StateCollected" text="已确认" />
+    <string id="RT_StateQueued" text="已排定" />
+    <string id="RT_PartyCaravan" text="商队" />
+    <string id="RT_PartyVillager" text="村民" />
+    <string id="RT_PartyMilitia" text="民兵" />
+    <string id="RT_PartyLord" text="领主" />
+    <string id="RT_PartyBanditBoss" text="匪首" />
+    <string id="RT_PartyBandit" text="匪徒" />
+    <string id="RT_PartyHero" text="英雄" />
+    <string id="RT_PartyGeneric" text="部队" />
+    <string id="RT_SettingsDisplayName" text="援军追踪" />
+    <string id="RT_SettingsGroupColumns" text="显示列" />
+    <string id="RT_SettingsShowType" text="显示部队类型" />
+    <string id="RT_SettingsShowTypeHint" text="显示部队类型这一列。" />
+    <string id="RT_SettingsShowMembers" text="显示部队人数" />
+    <string id="RT_SettingsShowMembersHint" text="显示该部队的兵员数量。" />
+    <string id="RT_SettingsShowDistance" text="显示距离" />
+    <string id="RT_SettingsShowDistanceHint" text="显示该部队与你在地图上的距离。" />
+    <string id="RT_SettingsShowState" text="显示状态" />
+    <string id="RT_SettingsShowStateHint" text="显示该部队目前是候选、已确认还是已排定生成。" />
     <string id="RT_SideAttacker" text="进攻方" />
     <string id="RT_SideDefender" text="防守方" />
     <string id="RT_ToggleHint" text="{KEY}：开关" />

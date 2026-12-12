@@ -28,7 +28,7 @@
     <ModuleId>Bannerlord.ReinforcementTracker</ModuleId>
     <AssemblyName>$(ModuleId)</AssemblyName>
     <RootNamespace>$(ModuleId)</RootNamespace>
-    <Version>0.1.2</Version>
+    <Version>0.2.0</Version>
     <Authors>yinlb</Authors>
     <Product>Reinforcement Tracker</Product>
     <OutputPath>dist\bin\$(GameBinariesFolder)\</OutputPath>
@@ -40,6 +40,8 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <!-- Compile-time only: the game loads 0Harmony.dll from Bannerlord.Harmony. -->
     <PackageReference Include="Lib.Harmony" Version="2.4.3" IncludeAssets="compile" PrivateAssets="all" />
+    <!-- Settings page; MCM ships with the game install, this is compile-only. -->
+    <PackageReference Include="Bannerlord.MCM" Version="5.13.1" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

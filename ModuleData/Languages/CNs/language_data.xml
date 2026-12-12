@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData id="简体中文" name="简体中文" subtitle_extension="zh-HANS" supported_iso="zh-HANS,zh,zho,chi,zh-sg" under_development="false">
   <LanguageFile xml_path="CNs/LOC-cns.xml" />
+  <!-- Loaded last so the Reinforcement System entries win over RS's own
+       file when RS is deployed without its Simplified Chinese text. -->
+  <LanguageFile xml_path="CNs/LOC-rs-cns.xml" />
 </LanguageData>

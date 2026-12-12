@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <!-- Simplified Chinese text of Reinforcement System (RS), copied from
+       RS V3.0.9 Moduledata/Languages/CNs/LOC-cns.xml. RT loads after RS, so
+       these entries also fill in the text when RS's own file is missing from
+       the deployed module. Re-check this file after updating RS.
+       Keep this comment inside <base>: the engine reads the second child of
+       the document as the root element. -->
+  <tags>
+    <tag language="简体中文" />
+  </tags>
+  <strings>
+    <!-- 1. System Log -->
+    <string id="RSMAL010" text="加入己方部队，参与战斗。" />
+    <string id="RSMAL011" text="加入敌方部队，参与战斗。" />
+    <string id="RSMAL012" text="未加入战斗。" />
+
+    <!-- 2. Common -->
+    <string id="RSMAL020" text="{?HERO.GENDER}女士{?}大人{\?}快看！是{CLAN_NAME}家族的旗帜！我们的援军到了！" />
+    <string id="RSMAL021" text="{?HERO.GENDER}女士{?}大人{\?}，远方有部队正在靠近，似乎是我方的援军！" />
+    <string id="RSMAL022" text="{?HERO.GENDER}女士{?}大人{\?}！是{CLAN_NAME}家族的旗帜！敌方的兵力源源不断！" />
+    <string id="RSMAL023" text="{?HERO.GENDER}女士{?}大人{\?}，远方有部队正在靠近，他们似乎加入了敌方！" />
+
+    <!-- 3. Ally Clan or Enemy Clan -->
+    <string id="RSMAL030" text="那是{CLAN_NAME}家族的旗帜！{LEADER_NAME}率众赶来了！" />
+    <string id="RSMAL031" text="{?HERO.GENDER}女士，{?}大人，{\?}更多的敌军涌来了。" />
+
+    <!-- 4. Father or Mother -->
+    <string id="RSMAL040" text="{?HERO.GENDER}女儿，{?}儿子，{\?}让我们并肩作战。" />
+    <string id="RSMAL041" text="与你兵戎相见，我很遗憾，我的{?HERO.GENDER}女儿。{?}儿子。{\?}但这是我职责所在。" />
+
+    <!-- 5. Brother or Sister -->
+    <string id="RSMAL050" text="{?HERO.GENDER}姐妹！{?}兄弟！{\?}别怕，我来了！" />
+    <string id="RSMAL051" text="与你兵戎相见，我很遗憾，我的{?HERO.GENDER}姐妹。{?}兄弟。{\?}但这是我职责所在。" />
+
+    <!-- 6. Son or Daughter -->
+    <string id="RSMAL060" text="{?HERO.GENDER}母亲，{?}父亲，{\?}我来助您一臂之力！" />
+    <string id="RSMAL061" text="哈！{?HERO.GENDER}母亲，{?}父亲，{\?}迎接我的审判吧！" />
+
+    <!-- 7. Husband or Wife -->
+    <string id="RSMAL070" text="{?HERO.GENDER}亲爱的，{?}亲爱的，{\?}别怕，我来了！" />
+    <string id="RSMAL071" text="哈！{?HERO.GENDER}妻子？{?}丈夫？{\?}去死吧！" />
+
+    <!-- 8. Companion -->
+    <string id="RSMAL080" text="{?HERO.GENDER}女士，{?}大人，{\?}我与你共进退！" />
+    <string id="RSMAL081" text="职责所在，我的{?HERO.GENDER}女士。{?}大人。{\?}" />
+
+    <!-- 9. Friend -->
+    <string id="RSMAL090" text="{HERO_NAME}，我来助你！" />
+    <string id="RSMAL091" text="{HERO_NAME}，别怪我，这是我职责所在。" />
+
+    <!-- 10. Enemy -->
+    <string id="RSMAL100" text="{HERO_NAME}，我和他们有私怨，我是为了自己而战，可不是为了你。" />
+    <string id="RSMAL101" text="{HERO_NAME}，接受我的制裁吧！" />
+
+    <!-- 11. King -->
+    <string id="RSMAL110" text="{?HERO.GENDER}女士，{?}大人，{\?}我们{RULER_TITLE}率领的{ARMY_TYPE}对我们伸出援手了！" />
+    <string id="RSMAL111" text="{?HERO.GENDER}女士，{?}大人，{\?}{RULER_TITLE}的{ARMY_TYPE}来帮我们了。" />
+
+    <!-- 12. Vassal -->
+    <string id="RSMAL120" text="为了{RULER_TITLE}{HERO_NAME}的荣耀！" />
+    <string id="RSMAL121" text="为了{FACTION_NAME}的荣耀！" />
+
+    <!-- 13. Kingdom -->
+    <string id="RSMAL130" text="那是{FACTION_NAME}的旗帜。是我方的援军。" />
+    <string id="RSMAL131" text="那是{FACTION_NAME}的旗帜。敌方的兵力源源不断。" />
+
+    <!-- 14. Bandit -->
+    <string id="RSMAL140" text="我要拿你的头骨当碗使！" />
+    <string id="RSMAL141" text="要钱还是要命？" />
+    <string id="RSMAL142" text="废话少说！抓紧掠夺！" />
+
+    <!-- 15. Caravan or Villager -->
+    <string id="RSMAL150" text="我们去助{HERO_NAME}一臂之力！" />
+    <string id="RSMAL151" text="{HERO_NAME}在那里！快去抓！" />
+
+    <!-- 16. Ruler's army -->
+    <string id="RSMAL900" text="大军" />
+    <string id="RSMAL901" text="女王" />
+    <string id="RSMAL902" text="国王" />
+    <string id="RSMAL910" text="帝国军团" />
+    <string id="RSMAL911" text="女皇" />
+    <string id="RSMAL912" text="皇帝" />
+    <string id="RSMAL920" text="至高王炉卫" />
+    <string id="RSMAL921" text="至高女王" />
+    <string id="RSMAL922" text="至高王" />
+    <string id="RSMAL930" text="波耶亲卫" />
+    <string id="RSMAL931" text="女大公" />
+    <string id="RSMAL932" text="大公" />
+    <string id="RSMAL940" text="王室大军" />
+    <string id="RSMAL941" text="女王" />
+    <string id="RSMAL942" text="国王" />
+    <string id="RSMAL950" text="部族勇士" />
+    <string id="RSMAL951" text="可敦" />
+    <string id="RSMAL952" text="可汗" />
+    <string id="RSMAL960" text="苏丹长生军" />
+    <string id="RSMAL961" text="苏丹娜" />
+    <string id="RSMAL962" text="苏丹" />
+  </strings>
+</base>
