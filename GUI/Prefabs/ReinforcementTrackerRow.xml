@@ -62,7 +62,7 @@
                   Brush.TextHorizontalAlignment="Right"
                   Brush.TextVerticalAlignment="Center"
                   IsVisible="@ShowTimer" />
-      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="72"
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="80"
                   HeightSizePolicy="StretchToParent"
                   Text="@RateText"
                   Brush="AgentHUD.Interaction.Text"
