@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Русский" />
+  </tags>
+  <strings>
+    <string id="RT_Header" text="Reinforcement Tracker" />
+    <string id="RT_Title" text="Reinforcement Tracker ({COUNT})" />
+    <string id="RT_TitleWithMen" text="Reinforcement Tracker ({COUNT}) · {TROOPS} men" />
+    <string id="RT_NoCandidates" text="(no candidates)" />
+    <string id="RT_More" text="({COUNT} more)" />
+    <string id="RT_CoreNotFound" text="RS_Core not found (is Reinforcement System loaded?)" />
+    <string id="RT_ReadFailed" text="read failed" />
+    <string id="RT_NoList" text="no candidate list" />
+    <string id="RT_Unknown" text="?" />
+    <string id="RT_ColIndex" text="#" />
+    <string id="RT_ColSide" text="Side" />
+    <string id="RT_ColClan" text="Clan" />
+    <string id="RT_ColName" text="Party" />
+    <string id="RT_ColType" text="Type" />
+    <string id="RT_ColMembers" text="Men" />
+    <string id="RT_ColDistance" text="Dist" />
+    <string id="RT_ColTimer" text="ETA" />
+    <string id="RT_ColRate" text="Reinforcement rate" />
+    <string id="RT_PartyCaravan" text="caravan" />
+    <string id="RT_PartyVillager" text="villager" />
+    <string id="RT_PartyMilitia" text="militia" />
+    <string id="RT_PartyPatrol" text="patrol" />
+    <string id="RT_PartyLord" text="lord" />
+    <string id="RT_PartyBandit" text="bandit" />
+    <string id="RT_PartyGeneric" text="other" />
+    <string id="RT_SideFamily" text="clan" />
+    <string id="RT_SideFriendly" text="friendly" />
+    <string id="RT_SideEnemy" text="enemy" />
+    <string id="RT_GradeLarge" text="large" />
+    <string id="RT_GradeMedium" text="medium" />
+    <string id="RT_GradeSmall" text="small" />
+    <string id="RT_GradeClose" text="close" />
+    <string id="RT_GradeNear" text="near" />
+    <string id="RT_GradeFar" text="far" />
+    <string id="RT_GradeSoon" text="soon" />
+    <string id="RT_GradeHigh" text="high" />
+    <string id="RT_GradeLow" text="low" />
+    <string id="RT_GradeVeryLow" text="very low" />
+    <string id="RT_SettingsDisplayName" text="Reinforcement Tracker" />
+    <string id="RT_SettingsGroupColumns" text="Columns" />
+    <string id="RT_SettingsGroupSides" text="Sides" />
+    <string id="RT_SettingsGroupTypes" text="Types" />
+    <string id="RT_SettingsMembersMode" text="Men" />
+    <string id="RT_SettingsMembersModeHint" text="Value shows the number, Grade shows large/medium/small, Hidden hides the column." />
+    <string id="RT_SettingsDistanceMode" text="Distance" />
+    <string id="RT_SettingsDistanceModeHint" text="Value shows the distance, Grade shows close/medium/far, Hidden hides the column." />
+    <string id="RT_SettingsTimerMode" text="Countdown" />
+    <string id="RT_SettingsTimerModeHint" text="Value shows the timer, Grade shows soon/near/far, Hidden hides the column." />
+    <string id="RT_SettingsRateMode" text="Reinforcement rate" />
+    <string id="RT_SettingsRateModeHint" text="Value shows the percentage, Grade shows high/medium/low/very low, Hidden hides the column." />
+    <string id="RT_SettingsAllSides" text="All sides" />
+    <string id="RT_SettingsAllSidesHint" text="Show all sides. Selecting this also selects family, friendly and enemy." />
+    <string id="RT_SettingsFamily" text="Family" />
+    <string id="RT_SettingsFamilyHint" text="Show parties of the player's clan." />
+    <string id="RT_SettingsFriendly" text="Friendly" />
+    <string id="RT_SettingsFriendlyHint" text="Show friendly parties that are not in the player's clan." />
+    <string id="RT_SettingsEnemy" text="Enemy" />
+    <string id="RT_SettingsEnemyHint" text="Show enemy parties." />
+    <string id="RT_SettingsAllTypes" text="All types" />
+    <string id="RT_SettingsAllTypesHint" text="Show all party types. Selecting this also selects every type below." />
+    <string id="RT_SettingsLord" text="Lords" />
+    <string id="RT_SettingsLordHint" text="Show lord parties." />
+    <string id="RT_SettingsPatrol" text="Patrols" />
+    <string id="RT_SettingsPatrolHint" text="Show patrol parties." />
+    <string id="RT_SettingsVillager" text="Villagers" />
+    <string id="RT_SettingsVillagerHint" text="Show villager parties." />
+    <string id="RT_SettingsMilitia" text="Militia" />
+    <string id="RT_SettingsMilitiaHint" text="Show militia parties." />
+    <string id="RT_SettingsCaravan" text="Caravans" />
+    <string id="RT_SettingsCaravanHint" text="Show caravan parties." />
+    <string id="RT_SettingsBandit" text="Bandits" />
+    <string id="RT_SettingsBanditHint" text="Show bandit and bandit boss parties." />
+    <string id="RT_SettingsOther" text="Other" />
+    <string id="RT_SettingsOtherHint" text="Show any party that does not match the types above." />
+    <string id="RT_FooterLegend" text="Rate = personal score chance. Lower share is more likely to join." />
+    <string id="RT_FooterLegendShare" text="Rate = personal score chance. A side joins only at or below {LIMIT}%." />
+    <string id="RT_ToggleHint" text="{KEY}: close, PgUp/PgDn page" />
+    <string id="RT_Page" text="page {PAGE}/{COUNT}" />
+    <string id="RT_KeyCategory" text="Reinforcement Tracker" />
+    <string id="RT_KeyName" text="Show or hide the tracker panel" />
+    <string id="RT_KeyDesc" text="Shows or hides the reinforcement tracker panel in a mission." />
+    <string id="RT_KeyPrevPage" text="Previous page" />
+    <string id="RT_KeyPrevPageDesc" text="Shows the previous page of the reinforcement tracker panel." />
+    <string id="RT_KeyNextPage" text="Next page" />
+    <string id="RT_KeyNextPageDesc" text="Shows the next page of the reinforcement tracker panel." />
+  </strings>
+</base>

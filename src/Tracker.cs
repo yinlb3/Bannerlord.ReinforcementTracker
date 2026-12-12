@@ -20,7 +20,8 @@ namespace Bannerlord.ReinforcementTracker
     internal static class Tracker
     {
         private const BindingFlags All =
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            BindingFlags.Instance | BindingFlags.Static |
+            BindingFlags.Public | BindingFlags.NonPublic;
 
         private static object _core;
         private static FieldInfo _partiesField;
@@ -34,6 +35,7 @@ namespace Bannerlord.ReinforcementTracker
         private static GameKey _toggleKey;
         private static float _keyRetryTimer;
         private static bool _fieldMissingLogged;
+        private static bool _scoreFailureLogged;
 
         private static FieldInfo _battleField;
         private static MethodInfo _scoreStrengthMethod;
@@ -44,14 +46,18 @@ namespace Bannerlord.ReinforcementTracker
         private static MethodInfo _traitScoreMethod;
         private static MethodInfo _powerPenaltyMethod;
         private static FieldInfo _howmanyField;
+        private static MethodInfo _isCandidateMethod;
+        private static MethodInfo _getJoinableSideMethod;
+        private static MethodInfo _isArrivedMethod;
         private static PropertyInfo _playerChanceProperty;
         private static PropertyInfo _enemyChanceProperty;
+        private static PropertyInfo _searchRadiusProperty;
         private static PropertyInfo _debugModeProperty;
         private static object _settings;
 
         // The panel stays a plain overlay layer: paging is done with two
         // rebindable keys instead of taking mouse focus.
-        private const int PageSize = 18;
+        private const int PageSize = 20;
         private static int _page;
         private static bool _pageUpWasDown;
         private static bool _pageDownWasDown;
@@ -242,11 +248,16 @@ namespace Bannerlord.ReinforcementTracker
             if (error != null)
             {
                 _vm.Title = Texts.Header;
+                _vm.TitlePrefix = Texts.Header;
+                _vm.FriendlyCount = string.Empty;
+                _vm.TitleSeparator = string.Empty;
+                _vm.EnemyCount = string.Empty;
+                _vm.TitleSuffix = string.Empty;
                 _vm.Footer = error;
                 _vm.FooterLegend = string.Empty;
                 _vm.PageText = string.Empty;
                 _vm.IsEmpty = true;
-                SyncRows(null, -1f, 0);
+                SyncRows(null, 0);
                 return;
             }
 
@@ -259,12 +270,12 @@ namespace Bannerlord.ReinforcementTracker
 
             if (_page < 0)
             {
-                _page = 0;
+                _page = pageCount - 1;
             }
 
             if (_page >= pageCount)
             {
-                _page = pageCount - 1;
+                _page = 0;
             }
 
             int start = _page * PageSize;
@@ -279,21 +290,38 @@ namespace Bannerlord.ReinforcementTracker
                 count = 0;
             }
 
-            _vm.Title = Texts.Title(total);
+            int friendly = 0;
+            int enemy = 0;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                SideKind kind = rows[i].SideKind;
+                if (kind == SideKind.Family || kind == SideKind.Friendly)
+                {
+                    friendly++;
+                }
+                else if (kind == SideKind.Enemy)
+                {
+                    enemy++;
+                }
+            }
+
+            _vm.TitlePrefix = Texts.TitlePrefix;
+            _vm.FriendlyCount = friendly.ToString();
+            _vm.TitleSeparator = Texts.TitleSeparator;
+            _vm.EnemyCount = enemy.ToString();
+            _vm.TitleSuffix = Texts.TitleSuffix;
             _vm.Footer = Texts.ToggleHint(ToggleDisplay());
             _vm.FooterLegend = Texts.FooterLegend(limit);
             _vm.PageText = Texts.Page(_page + 1, pageCount);
             _vm.IsEmpty = rows.Count == 0;
 
             TrackerSettings settings = TrackerSettings.Current;
-            _vm.ShowType = settings.ShowType;
-            _vm.ShowMembers = settings.ShowMembers;
-            _vm.ShowDistance = settings.ShowDistance;
-            _vm.ShowShare = settings.ShowShare;
-            _vm.ShowClan = settings.ShowClan;
-            _vm.ShowVerdict = settings.ShowVerdict;
+            _vm.ShowMembers = !TrackerSettings.IsHidden(settings.MembersMode);
+            _vm.ShowDistance = !TrackerSettings.IsHidden(settings.DistanceMode);
+            _vm.ShowTimer = !TrackerSettings.IsHidden(settings.TimerMode);
+            _vm.ShowRate = !TrackerSettings.IsHidden(settings.RateMode);
 
-            SyncRows(rows.GetRange(start, count), limit, start);
+            SyncRows(rows.GetRange(start, count), start);
         }
 
         private sealed class RowInfo
@@ -303,14 +331,19 @@ namespace Bannerlord.ReinforcementTracker
             public string Name;
             public string Side;
             public string SideColor;
+            public SideKind SideKind;
             public string Type;
+            public string TypeColor;
             public int Members;
+            public string MembersColor;
             public int Distance;
+            public string DistanceColor;
             public string Timer;
-            public float Share;
+            public float Seconds;
+            public string TimerColor;
             public string Clan;
-            public string Verdict;
-            public string VerdictColor;
+            public float Rate;
+            public string RateColor;
         }
 
         // Collects the rows for the panel. Failures come back as a message so
@@ -371,6 +404,8 @@ namespace Bannerlord.ReinforcementTracker
             }
 
             float joinLimit = JoinThreshold();
+            float searchRadius = SearchRadius();
+            TrackerSettings settings = TrackerSettings.Current;
 
             try
             {
@@ -384,40 +419,62 @@ namespace Bannerlord.ReinforcementTracker
                     Type t = item.GetType();
                     MobileParty party =
                         ReadRaw(t, item, "mobileParty") as MobileParty;
-                    if (party == null || !TypeAllowed(party))
+                    if (party == null || IsArrived(item) || !IsCandidate(party))
+                    {
+                        continue;
+                    }
+
+                    TypeKind typeKind = TypeOf(party);
+                    if (!TypeAllowed(party, typeKind, settings))
                     {
                         continue;
                     }
 
                     object side = ReadRaw(t, item, "side");
                     object timer = ReadRaw(t, item, "timer");
-
-                    total++;
+                    if (!JoinSideMatches(party, side, battle))
+                    {
+                        continue;
+                    }
 
                     string sideText;
                     string sideColor;
-                    SideOf(party, side, battle, out sideText, out sideColor);
+                    SideKind sideKind = SideOf(
+                        party, side, battle, out sideText, out sideColor);
+                    if (!SideAllowed(sideKind, settings))
+                    {
+                        continue;
+                    }
+
+                    total++;
 
                     float share = SideShare(party, side, battle);
-                    string verdictText;
-                    string verdictColor;
+                    float rate;
+                    string rateColor;
                     Evaluate(party, side, battle, share, joinLimit,
-                        out verdictText, out verdictColor);
+                        out rate, out rateColor);
 
                     RowInfo row = new RowInfo();
                     row.Party = party;
-                    row.SortKey = TimerSortKey(timer);
+                    float sortKey = TimerSortKey(timer);
+                    row.SortKey = sortKey;
                     row.Name = party.Name.ToString();
                     row.Side = sideText;
                     row.SideColor = sideColor;
+                    row.SideKind = sideKind;
                     row.Clan = ClanName(party);
-                    row.Type = PartyType(party);
+                    row.Type = PartyTypeText(typeKind);
+                    row.TypeColor = TypeColor(typeKind);
                     row.Members = ManCount(party);
+                    row.MembersColor = MembersColor(row.Members);
                     row.Distance = PartyDistance(party);
+                    row.DistanceColor = DistanceColor(
+                        row.Distance, searchRadius);
                     row.Timer = TimerText(timer);
-                    row.Share = share;
-                    row.Verdict = verdictText;
-                    row.VerdictColor = verdictColor;
+                    row.Seconds = sortKey;
+                    row.TimerColor = TimerColor(sortKey);
+                    row.Rate = rate;
+                    row.RateColor = rateColor;
                     rows.Add(row);
                 }
             }
@@ -435,7 +492,6 @@ namespace Bannerlord.ReinforcementTracker
 
         private static void SyncRows(
             List<RowInfo> rows,
-            float limit,
             int start)
         {
             // The list scrolls, so every row is created; the panel never
@@ -455,6 +511,20 @@ namespace Bannerlord.ReinforcementTracker
             }
 
             TrackerSettings settings = TrackerSettings.Current;
+            float searchRadius = SearchRadius();
+            bool membersGrade = TrackerSettings.IsGrade(settings.MembersMode);
+            bool distanceGrade = TrackerSettings.IsGrade(settings.DistanceMode);
+            bool timerGrade = TrackerSettings.IsGrade(settings.TimerMode);
+            bool rateGrade = TrackerSettings.IsGrade(settings.RateMode);
+            bool showMembers =
+                !TrackerSettings.IsHidden(settings.MembersMode);
+            bool showDistance =
+                !TrackerSettings.IsHidden(settings.DistanceMode);
+            bool showTimer =
+                !TrackerSettings.IsHidden(settings.TimerMode);
+            bool showRate =
+                !TrackerSettings.IsHidden(settings.RateMode);
+
             for (int i = 0; i < count; i++)
             {
                 RowInfo row = rows[i];
@@ -465,27 +535,137 @@ namespace Bannerlord.ReinforcementTracker
                 item.ClanText = row.Clan;
                 item.NameText = row.Name;
                 item.TypeText = row.Type;
-                item.MembersText = row.Members.ToString();
-                item.DistanceText = row.Distance >= 0
-                    ? row.Distance.ToString()
-                    : "--";
-                item.TimerText = row.Timer;
-                item.ShareText = row.Share >= 0f
-                    ? ((int)(row.Share * 100f)).ToString() + "%"
-                    : "--";
-                item.ShareColor = ShareColor(row.Share, limit);
-                item.VerdictText = row.Verdict;
-                item.VerdictColor = row.VerdictColor;
-                item.ShowType = settings.ShowType;
-                item.ShowMembers = settings.ShowMembers;
-                item.ShowDistance = settings.ShowDistance;
-                item.ShowShare = settings.ShowShare;
-                item.ShowClan = settings.ShowClan;
-                item.ShowVerdict = settings.ShowVerdict;
+                item.TypeColor = row.TypeColor;
+                item.MembersText = membersGrade
+                    ? Texts.MembersGrade(row.Members)
+                    : row.Members.ToString();
+                item.MembersColor = row.MembersColor;
+                item.DistanceText = row.Distance < 0
+                    ? "--"
+                    : distanceGrade
+                        ? Texts.DistanceGrade(row.Distance, searchRadius)
+                        : row.Distance.ToString();
+                item.DistanceColor = row.DistanceColor;
+                item.TimerText = timerGrade
+                    ? Texts.TimerGrade(row.Seconds)
+                    : row.Timer;
+                item.TimerColor = row.TimerColor;
+                item.RateText = row.Rate < 0f
+                    ? "--"
+                    : rateGrade
+                        ? Texts.RateGrade(row.Rate)
+                        : ((int)(row.Rate * 100f)).ToString() + "%";
+                item.RateColor = row.RateColor;
+                item.ShowMembers = showMembers;
+                item.ShowDistance = showDistance;
+                item.ShowTimer = showTimer;
+                item.ShowRate = showRate;
             }
         }
 
-        private static bool TypeAllowed(MobileParty party)
+        private enum TypeKind
+        {
+            Other,
+            Lord,
+            Patrol,
+            Villager,
+            Militia,
+            Caravan,
+            Bandit
+        }
+
+        private static TypeKind TypeOf(MobileParty party)
+        {
+            try
+            {
+                if (party.IsCaravan)
+                {
+                    return TypeKind.Caravan;
+                }
+
+                if (party.IsVillager)
+                {
+                    return TypeKind.Villager;
+                }
+
+                if (party.IsMilitia)
+                {
+                    return TypeKind.Militia;
+                }
+
+                if (party.IsLordParty)
+                {
+                    return TypeKind.Lord;
+                }
+
+                if (party.IsPatrolParty)
+                {
+                    return TypeKind.Patrol;
+                }
+
+                if (party.IsBanditBossParty || party.IsBandit)
+                {
+                    return TypeKind.Bandit;
+                }
+            }
+            catch
+            {
+            }
+
+            return TypeKind.Other;
+        }
+
+        private static string PartyTypeText(TypeKind kind)
+        {
+            switch (kind)
+            {
+                case TypeKind.Lord:
+                    return Texts.PartyLord;
+                case TypeKind.Patrol:
+                    return Texts.PartyPatrol;
+                case TypeKind.Villager:
+                    return Texts.PartyVillager;
+                case TypeKind.Militia:
+                    return Texts.PartyMilitia;
+                case TypeKind.Caravan:
+                    return Texts.PartyCaravan;
+                case TypeKind.Bandit:
+                    return Texts.PartyBandit;
+                default:
+                    return Texts.PartyGeneric;
+            }
+        }
+
+        private static bool TypeAllowed(
+            MobileParty party,
+            TypeKind kind,
+            TrackerSettings settings)
+        {
+            if (!RsTypeAllowed(party))
+            {
+                return false;
+            }
+
+            switch (kind)
+            {
+                case TypeKind.Lord:
+                    return settings.ShowLord;
+                case TypeKind.Patrol:
+                    return settings.ShowPatrol;
+                case TypeKind.Villager:
+                    return settings.ShowVillager;
+                case TypeKind.Militia:
+                    return settings.ShowMilitia;
+                case TypeKind.Caravan:
+                    return settings.ShowCaravan;
+                case TypeKind.Bandit:
+                    return settings.ShowBandit;
+                default:
+                    return settings.ShowOther;
+            }
+        }
+
+        private static bool RsTypeAllowed(MobileParty party)
         {
             if (_typeAllowedMethod == null || _core == null)
             {
@@ -496,6 +676,112 @@ namespace Bannerlord.ReinforcementTracker
             {
                 return Convert.ToBoolean(
                     _typeAllowedMethod.Invoke(_core, new object[] { party }));
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        private static bool SideAllowed(
+            SideKind kind,
+            TrackerSettings settings)
+        {
+            switch (kind)
+            {
+                case SideKind.Family:
+                    return settings.ShowFamily;
+                case SideKind.Friendly:
+                    return settings.ShowFriendly;
+                case SideKind.Enemy:
+                    return settings.ShowEnemy;
+                default:
+                    return true;
+            }
+        }
+
+        private static string DistanceColor(int distance, float radius)
+        {
+            if (distance < 0 || radius <= 0f)
+            {
+                return "#9AA0A6FF";
+            }
+
+            float ratio = distance / radius;
+            if (ratio <= 1f / 3f)
+            {
+                return "#56CCF2FF";
+            }
+
+            if (ratio <= 2f / 3f)
+            {
+                return "#F2C94CFF";
+            }
+
+            return "#EB5757FF";
+        }
+
+        private static bool IsArrived(object item)
+        {
+            if (_isArrivedMethod == null && item != null)
+            {
+                _isArrivedMethod = item.GetType().GetMethod(
+                    "IsArrived", All);
+            }
+
+            if (_isArrivedMethod == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                return Convert.ToBoolean(
+                    _isArrivedMethod.Invoke(item, null));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsCandidate(MobileParty party)
+        {
+            if (_isCandidateMethod == null || _core == null)
+            {
+                return true;
+            }
+
+            try
+            {
+                return Convert.ToBoolean(
+                    _isCandidateMethod.Invoke(
+                        _core, new object[] { party }));
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        private static bool JoinSideMatches(
+            MobileParty party,
+            object side,
+            MapEvent battle)
+        {
+            if (_getJoinableSideMethod == null ||
+                battle == null ||
+                side == null)
+            {
+                return true;
+            }
+
+            try
+            {
+                object joinable = _getJoinableSideMethod.Invoke(
+                    null, new object[] { battle, party });
+                return joinable != null &&
+                    joinable.ToString() == side.ToString();
             }
             catch
             {
@@ -526,6 +812,62 @@ namespace Bannerlord.ReinforcementTracker
             }
         }
 
+        private static string TypeColor(TypeKind kind)
+        {
+            switch (kind)
+            {
+                case TypeKind.Lord:
+                    return "#E06C75FF";
+                case TypeKind.Villager:
+                    return "#98C379FF";
+                case TypeKind.Caravan:
+                    return "#E5C07BFF";
+                case TypeKind.Patrol:
+                    return "#61AFEFFF";
+                case TypeKind.Bandit:
+                    return "#C08552FF";
+                case TypeKind.Militia:
+                    return "#C678DDFF";
+                default:
+                    return "#56B6C2FF";
+            }
+        }
+
+        private static string MembersColor(int members)
+        {
+            if (members >= 150)
+            {
+                return "#F2994AFF";
+            }
+
+            if (members >= 80)
+            {
+                return "#F2C94CFF";
+            }
+
+            return "#9AA0A6FF";
+        }
+
+        private static string TimerColor(float seconds)
+        {
+            if (seconds >= float.MaxValue)
+            {
+                return "#9AA0A6FF";
+            }
+
+            if (seconds <= 60f)
+            {
+                return "#EB5757FF";
+            }
+
+            if (seconds <= 180f)
+            {
+                return "#F2994AFF";
+            }
+
+            return "#9AA0A6FF";
+        }
+
         // Ask Reinforcement System's own scoring methods instead of copying
         // its coefficients: balance, relation and traits come from RS_Score,
         // and the two bias values come from RS Settings.
@@ -535,11 +877,11 @@ namespace Bannerlord.ReinforcementTracker
             MapEvent battle,
             float share,
             float limit,
-            out string text,
+            out float rate,
             out string color)
         {
-            text = Texts.VerdictUnknown;
-            color = "#FFAAAAAA";
+            rate = -1f;
+            color = "#9AA0A6FF";
 
             if (party == null || side == null || battle == null ||
                 _balanceScoreMethod == null ||
@@ -556,6 +898,10 @@ namespace Bannerlord.ReinforcementTracker
                 : BattleSideEnum.Attacker;
             BattleSideEnum targetSide = enemySide ? otherSide : playerSide;
 
+            bool debug = DebugMode();
+            float balanceWeight = debug ? 0.5f : 0.6f;
+            float relationWeight = debug ? 0.4f : 0.3f;
+
             float balance;
             float relation;
             float trait;
@@ -570,51 +916,75 @@ namespace Bannerlord.ReinforcementTracker
                         null,
                         new object[]
                         {
-                            party, enemySide, playerSide, otherSide
+                            party,
+                            (short)(enemySide ? 1 : 0),
+                            playerSide,
+                            otherSide
                         }));
                 trait = Convert.ToSingle(
                     _traitScoreMethod.Invoke(
                         null,
                         new object[]
                         {
-                            party, enemySide, balance, relation, 0.6f, 0.3f
+                            party,
+                            (short)(enemySide ? 1 : 0),
+                            balance,
+                            relation,
+                            balanceWeight,
+                            relationWeight
                         }));
                 penalty = Convert.ToSingle(
                     _powerPenaltyMethod.Invoke(
                         null, new object[] { party, targetSide }));
             }
-            catch
+            catch (Exception ex)
             {
+                if (!_scoreFailureLogged)
+                {
+                    _scoreFailureLogged = true;
+                    Log.Error(ex);
+                }
                 return;
             }
 
-            float total = balance * 0.6f + relation * 0.3f + 0.05f + trait;
+            // Filter_2_Main uses 0.6/0.3 normally and 0.5/0.4 in debug mode;
+            // the random term is random.Next(0, 11) / 100, so its mean is
+            // 0.05 and its width is 0.10.
+            const float RandomMean = 0.05f;
+            const float RandomRange = 0.10f;
+
+            float total = balance * balanceWeight +
+                relation * relationWeight +
+                RandomMean +
+                trait;
             total = Clamp(total, 0f, 1f);
             float need = NeedScore(party, enemySide, penalty, battle);
 
-            bool balanceOk = share >= 0f && limit > 0f && share <= limit;
-            float diff = total - need;
+            float chance = (total - RandomMean + RandomRange - need) /
+                RandomRange;
 
-            if (balanceOk && diff >= 0.10f)
+            // A side over the balance limit is not released even if the
+            // individual score passes, so show 0% in that case.
+            if (share >= 0f && limit > 0f && share > limit)
             {
-                text = Texts.VerdictHigh;
-                color = "#FF5AD2C9";
+                chance = 0f;
+                color = "#A93226FF";
             }
-            else if (balanceOk && diff >= 0f)
+            else if (chance >= 0.70f)
             {
-                text = Texts.VerdictLikely;
-                color = "#FFB8E986";
+                color = "#27AE60FF";
             }
-            else if (diff >= -0.10f || relation >= 0.5f)
+            else if (chance >= 0.40f)
             {
-                text = Texts.VerdictMaybe;
-                color = "#FFFFC857";
+                color = "#F2C94CFF";
             }
             else
             {
-                text = Texts.VerdictUnlikely;
-                color = "#FFB05A5A";
+                color = "#EB5757FF";
             }
+
+            chance = Clamp(chance, 0f, 1f);
+            rate = chance;
         }
 
         private static float NeedScore(
@@ -683,6 +1053,23 @@ namespace Bannerlord.ReinforcementTracker
 
             bias = Math.Max(0, Math.Min(100, bias));
             return (100f + count - bias) / 100f;
+        }
+
+        private static float SearchRadius()
+        {
+            try
+            {
+                if (_searchRadiusProperty != null && _settings != null)
+                {
+                    return Convert.ToSingle(
+                        _searchRadiusProperty.GetValue(_settings, null));
+                }
+            }
+            catch
+            {
+            }
+
+            return 50f;
         }
 
         private static int Chance(bool enemySide)
@@ -758,7 +1145,7 @@ namespace Bannerlord.ReinforcementTracker
             out string color)
         {
             text = Texts.Unknown;
-            color = "#FFAAAAAA";
+            color = "#AAAAAAFF";
 
             if (party == null)
             {
@@ -786,19 +1173,19 @@ namespace Bannerlord.ReinforcementTracker
             if (family)
             {
                 text = Texts.SideFamily;
-                color = "#FF4D96FF";
+                color = "#4D96FFFF";
                 return SideKind.Family;
             }
 
             if (friendly)
             {
                 text = Texts.SideFriendly;
-                color = "#FF6BCB77";
+                color = "#6BCB77FF";
                 return SideKind.Friendly;
             }
 
             text = Texts.SideEnemy;
-            color = "#FFEF476F";
+            color = "#EF476FFF";
             return SideKind.Enemy;
         }
 
@@ -876,77 +1263,6 @@ namespace Bannerlord.ReinforcementTracker
             catch
             {
                 return -1f;
-            }
-        }
-
-        private static string ShareColor(float share, float limit)
-        {
-            if (share < 0f)
-            {
-                return "#88FFFFFF";
-            }
-
-            if (limit <= 0f)
-            {
-                return "#FFE9C46A";
-            }
-
-            return share <= limit ? "#FF5AD2C9" : "#FFFF8C69";
-        }
-
-        private static string PartyType(MobileParty party)
-        {
-            if (party == null)
-            {
-                return Texts.Unknown;
-            }
-
-            // MobileParty has no PartyType property; the kind is inferred from
-            // the boolean flags it exposes.
-            try
-            {
-                if (party.IsCaravan)
-                {
-                    return Texts.PartyCaravan;
-                }
-
-                if (party.IsVillager)
-                {
-                    return Texts.PartyVillager;
-                }
-
-                if (party.IsMilitia)
-                {
-                    return Texts.PartyMilitia;
-                }
-
-                if (party.IsLordParty)
-                {
-                    return Texts.PartyLord;
-                }
-
-                if (party.IsPatrolParty)
-                {
-                    return Texts.PartyPatrol;
-                }
-
-                if (party.IsBanditBossParty)
-                {
-                    return Texts.PartyBandit;
-                }
-
-                if (party.IsBandit)
-                {
-                    return Texts.PartyBandit;
-                }
-
-                return party.LeaderHero != null
-                    ? Texts.PartyHero
-                    : Texts.PartyGeneric;
-            }
-            catch
-            {
-                return Texts.Unknown;
             }
         }
 
@@ -1235,6 +1551,17 @@ namespace Bannerlord.ReinforcementTracker
                     _typeAllowedMethod = t.GetMethod(
                         "RS_IsPartyTypeAllowed", All) ??
                         coreType.GetMethod("RS_IsPartyTypeAllowed", All);
+                    _isCandidateMethod = t.GetMethod(
+                        "RS_IsCandidate", All) ??
+                        coreType.GetMethod("RS_IsCandidate", All);
+
+                    Type libraryType = coreType.Assembly.GetType(
+                        "Reinforcement_System.RS_Library");
+                    if (libraryType != null)
+                    {
+                        _getJoinableSideMethod = libraryType.GetMethod(
+                            "GetJoinableSide", All);
+                    }
 
                     Type scoreType = coreType.Assembly.GetType(
                         "Reinforcement_System.RS_Score");
@@ -1274,11 +1601,22 @@ namespace Bannerlord.ReinforcementTracker
                             "PlayerReinforcementChance", All);
                         _enemyChanceProperty = settingsType.GetProperty(
                             "EnemyReinforcementChance", All);
+                        _searchRadiusProperty = settingsType.GetProperty(
+                            "ReinforcementSearchRadius", All);
                         _debugModeProperty = settingsType.GetProperty(
                             "EnableDebugMode", All);
                     }
 
                     Log.Info("RS_Core bound on " + t.Name);
+                    Log.Info(
+                        "score bindings: balance=" +
+                        (_balanceScoreMethod != null) +
+                        ", relation=" +
+                        (_relationScoreMethod != null) +
+                        ", trait=" +
+                        (_traitScoreMethod != null) +
+                        ", penalty=" +
+                        (_powerPenaltyMethod != null));
                     return true;
                 }
             }
@@ -1498,7 +1836,7 @@ namespace Bannerlord.ReinforcementTracker
             bool up = Input.IsKeyDown(PrevPageKey());
             bool down = Input.IsKeyDown(NextPageKey());
 
-            if (up && !_pageUpWasDown && _page > 0)
+            if (up && !_pageUpWasDown)
             {
                 _page--;
                 _refreshTimer = 0f;

@@ -28,7 +28,7 @@
     <ModuleId>Bannerlord.ReinforcementTracker</ModuleId>
     <AssemblyName>$(ModuleId)</AssemblyName>
     <RootNamespace>$(ModuleId)</RootNamespace>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <Authors>yinlb</Authors>
     <Product>Reinforcement Tracker</Product>
     <OutputPath>dist\bin\$(GameBinariesFolder)\</OutputPath>

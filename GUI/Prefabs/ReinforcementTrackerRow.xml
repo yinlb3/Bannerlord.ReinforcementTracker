@@ -11,7 +11,7 @@
                   HeightSizePolicy="StretchToParent"
                   Text="@Index"
                   Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="15" Brush.FontColor="#B3FFFFFF"
+                  Brush.FontSize="15" Brush.FontColor="#FFFFFFB3"
                   Brush.TextHorizontalAlignment="Right"
                   Brush.TextVerticalAlignment="Center" />
       <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="40"
@@ -24,9 +24,8 @@
                   HeightSizePolicy="StretchToParent"
                   Text="@ClanText"
                   Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="14" Brush.FontColor="#D9FFFFFF"
-                  Brush.TextVerticalAlignment="Center"
-                  IsVisible="@ShowClan" />
+                  Brush.FontSize="14" Brush.FontColor="#FFFFFFD9"
+                  Brush.TextVerticalAlignment="Center" />
       <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="160"
                   HeightSizePolicy="StretchToParent"
                   Text="@NameText"
@@ -37,14 +36,13 @@
                   HeightSizePolicy="StretchToParent"
                   Text="@TypeText"
                   Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="15" Brush.FontColor="#CCFFFFFF"
-                  Brush.TextVerticalAlignment="Center"
-                  IsVisible="@ShowType" />
+                  Brush.FontSize="15" Brush.FontColor="@TypeColor"
+                  Brush.TextVerticalAlignment="Center" />
       <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="42"
                   HeightSizePolicy="StretchToParent"
                   Text="@MembersText"
                   Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="15" Brush.FontColor="#FFFFFFFF"
+                  Brush.FontSize="15" Brush.FontColor="@MembersColor"
                   Brush.TextHorizontalAlignment="Right"
                   Brush.TextVerticalAlignment="Center"
                   IsVisible="@ShowMembers" />
@@ -52,7 +50,7 @@
                   HeightSizePolicy="StretchToParent"
                   Text="@DistanceText"
                   Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="15" Brush.FontColor="#CCFFFFFF"
+                  Brush.FontSize="15" Brush.FontColor="@DistanceColor"
                   Brush.TextHorizontalAlignment="Right"
                   Brush.TextVerticalAlignment="Center"
                   IsVisible="@ShowDistance" />
@@ -60,24 +58,18 @@
                   HeightSizePolicy="StretchToParent"
                   Text="@TimerText"
                   Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="15" Brush.FontColor="#E6FFFFFF"
-                  Brush.TextHorizontalAlignment="Right"
-                  Brush.TextVerticalAlignment="Center" />
-      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="46"
-                  HeightSizePolicy="StretchToParent"
-                  Text="@ShareText"
-                  Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="15" Brush.FontColor="@ShareColor"
+                  Brush.FontSize="15" Brush.FontColor="@TimerColor"
                   Brush.TextHorizontalAlignment="Right"
                   Brush.TextVerticalAlignment="Center"
-                  IsVisible="@ShowShare" />
-      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="52"
+                  IsVisible="@ShowTimer" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="72"
                   HeightSizePolicy="StretchToParent"
-                  Text="@VerdictText"
+                  Text="@RateText"
                   Brush="AgentHUD.Interaction.Text"
-                  Brush.FontSize="15" Brush.FontColor="@VerdictColor"
+                  Brush.FontSize="15" Brush.FontColor="@RateColor"
+                  Brush.TextHorizontalAlignment="Center"
                   Brush.TextVerticalAlignment="Center"
-                  IsVisible="@ShowVerdict" />
+                  IsVisible="@ShowRate" />
     </Children>
   </ListPanel>
 </Window>
