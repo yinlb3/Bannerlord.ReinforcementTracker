@@ -91,9 +91,10 @@
                             Brush.FontSize="13" Brush.FontColor="#FFFFFF66"
                             Brush.TextHorizontalAlignment="Right"
                             IsVisible="@ShowTimer" />
-                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="72"
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="80"
                             Text="@ColRate" Brush="AgentHUD.Interaction.Text"
                             Brush.FontSize="13" Brush.FontColor="#FFFFFF66"
+                            Brush.TextHorizontalAlignment="Center"
                             IsVisible="@ShowRate" />
               </Children>
             </ListPanel>
@@ -106,7 +107,7 @@
             <!-- Rows: one page at a time, paged with the two keys above. -->
             <ListPanel DataSource="{Rows}"
                        WidthSizePolicy="StretchToParent"
-                       HeightSizePolicy="Fixed" SuggestedHeight="400"
+                       HeightSizePolicy="CoverChildren"
                        StackLayout.LayoutMethod="VerticalTopToBottom">
               <ItemTemplate>
                 <ReinforcementTrackerRow />

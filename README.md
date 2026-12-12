@@ -42,15 +42,16 @@ a table, nearest arrival first:
 | `Men` | troops in the party |
 | `Dist` | map distance to your party |
 | `ETA` | time left before the party arrives |
-| `Rate` | estimated chance of passing the individual score check |
+| `State` | whether RS would let the party join, from the current battle |
 
-`Rate` is the estimated chance that the party passes the individual score
-check when it arrives: Reinforcement System's score margin is converted to
-a probability using its 0-10% random term (uniform). If the party's side is
-already over the balance limit (40% field, 35% siege), the value is forced
-to 0% because RS will not release that side even when the individual score
-passes. `Rate` can be shown as a percentage or as high/medium/low/very low,
-or hidden, in the settings.
+`State` follows Reinforcement System's own decision: parties are walked in
+arrival order, no deaths are assumed, and a party that would join adds its
+strength before the next one is judged. It reads `Reinforce` or
+`No reinforcement`. The balance gate and every score function are called on
+Reinforcement System itself; only its scoring literals have to be read back
+from the assembly. If that scan fails, the header shows a `*` and the footer
+says the built-in constants are used, so a degraded value is never mistaken
+for a live one.
 
 The panel is a plain overlay layer and never takes the mouse, so the player
 keeps controlling the character and the camera. Page it with the two
@@ -62,9 +63,10 @@ delay or any other Reinforcement System setting.
 
 ## Settings
 
-- `Men`, `Distance`, `Countdown` and `Reinforcement rate` each have three
-  modes: `Value` (number), `Grade` (large/medium/small and similar), or
-  `Hidden`.
+- `Men`, `Distance` and `Countdown` each have three modes: `Value`
+  (number), `Grade` (large/medium/small and similar), or `Hidden`.
+- `Show reinforcement state` toggles the state column; it never changes
+  the simulation.
 - The `Sides` group filters rows: all, family, friendly, enemy.
   Selecting `All sides` selects the three below it.
 - The `Types` group filters rows: all, lords, patrols, villagers, militia,

@@ -52,11 +52,10 @@ namespace Bannerlord.ReinforcementTracker
             new Dropdown<string>(Modes, 0);
 
         [SettingPropertyGroup("{=RT_SettingsGroupColumns}Columns", GroupOrder = 0)]
-        [SettingPropertyDropdown("{=RT_SettingsRateMode}Reinforcement rate",
+        [SettingPropertyBool("{=RT_SettingsShowState}Show reinforcement state",
             Order = 3, RequireRestart = false,
-            HintText = "{=RT_SettingsRateModeHint}Value shows the percentage, Grade shows high/medium/low/very low, Hidden hides the column.")]
-        public Dropdown<string> RateMode { get; set; } =
-            new Dropdown<string>(Modes, 0);
+            HintText = "{=RT_SettingsShowStateHint}Show whether each candidate would join, as decided by the Reinforcement System rules.")]
+        public bool ShowState { get; set; } = true;
 
         [SettingPropertyGroup("{=RT_SettingsGroupSides}Sides", GroupOrder = 1)]
         [SettingPropertyBool("{=RT_SettingsAllSides}All sides",
@@ -301,12 +300,17 @@ namespace Bannerlord.ReinforcementTracker
             return mode != null && mode.SelectedValue == "Grade";
         }
 
+        // Used when MCM is not loaded yet; a fresh instance per call would
+        // make every property change a no-op and allocate on every rebuild.
+        private static readonly TrackerSettings Fallback =
+            new TrackerSettings();
+
         public static TrackerSettings Current
         {
             get
             {
                 TrackerSettings settings = Instance;
-                return settings != null ? settings : new TrackerSettings();
+                return settings != null ? settings : Fallback;
             }
         }
     }

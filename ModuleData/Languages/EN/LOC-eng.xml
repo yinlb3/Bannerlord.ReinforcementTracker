@@ -6,7 +6,6 @@
   <strings>
     <string id="RT_Header" text="Reinforcement Tracker" />
     <string id="RT_Title" text="Reinforcement Tracker ({COUNT})" />
-    <string id="RT_TitleWithMen" text="Reinforcement Tracker ({COUNT}) · {TROOPS} men" />
     <string id="RT_TitlePrefix" text="Reinforcement Tracker (" />
     <string id="RT_TitleSeparator" text=" / " />
     <string id="RT_TitleSuffix" text=")" />
@@ -24,7 +23,9 @@
     <string id="RT_ColMembers" text="Men" />
     <string id="RT_ColDistance" text="Dist" />
     <string id="RT_ColTimer" text="ETA" />
-    <string id="RT_ColRate" text="Reinforcement rate" />
+    <string id="RT_ColRate" text="Reinforcement state" />
+    <string id="RT_StateYes" text="reinforce" />
+    <string id="RT_StateNo" text="no reinforcement" />
     <string id="RT_PartyCaravan" text="caravan" />
     <string id="RT_PartyVillager" text="villager" />
     <string id="RT_PartyMilitia" text="militia" />
@@ -44,7 +45,6 @@
     <string id="RT_GradeSoon" text="soon" />
     <string id="RT_GradeHigh" text="high" />
     <string id="RT_GradeLow" text="low" />
-    <string id="RT_GradeVeryLow" text="very low" />
     <string id="RT_SettingsDisplayName" text="Reinforcement Tracker" />
     <string id="RT_SettingsGroupColumns" text="Columns" />
     <string id="RT_SettingsGroupSides" text="Sides" />
@@ -54,9 +54,9 @@
     <string id="RT_SettingsDistanceMode" text="Distance" />
     <string id="RT_SettingsDistanceModeHint" text="Value shows the distance; Grade splits the Reinforcement System search radius into thirds (close/medium/far); Hidden hides the column." />
     <string id="RT_SettingsTimerMode" text="Countdown" />
+    <string id="RT_SettingsShowState" text="Show reinforcement state" />
+    <string id="RT_SettingsShowStateHint" text="Show whether each candidate would join, as decided by the Reinforcement System rules." />
     <string id="RT_SettingsTimerModeHint" text="Value shows the timer, Grade shows soon/near/far, Hidden hides the column." />
-    <string id="RT_SettingsRateMode" text="Reinforcement rate" />
-    <string id="RT_SettingsRateModeHint" text="Value shows the percentage, Grade shows high/medium/low/very low, Hidden hides the column." />
     <string id="RT_SettingsAllSides" text="All sides" />
     <string id="RT_SettingsAllSidesHint" text="Show all sides. Selecting this also selects family, friendly and enemy." />
     <string id="RT_SettingsFamily" text="Family" />
@@ -81,9 +81,9 @@
     <string id="RT_SettingsBanditHint" text="Show bandit and bandit boss parties." />
     <string id="RT_SettingsOther" text="Other" />
     <string id="RT_SettingsOtherHint" text="Show any party that does not match the types above." />
-    <string id="RT_FooterLegend" text="Rate = personal score chance. Lower share is more likely to join." />
-    <string id="RT_FooterLegendShare" text="Rate = personal score chance. A side joins only at or below {LIMIT}%." />
-    <string id="RT_ToggleHint" text="{KEY}: close, PgUp/PgDn page" />
+    <string id="RT_FooterLegend" text="State = RS decision. No deaths, processed in arrival order." />
+    <string id="RT_FooterLegendShare" text="Built-in constants (RS literals not read)." />
+    <string id="RT_ToggleHint" text="{KEY}: close, {PREV}/{NEXT} page" />
     <string id="RT_Page" text="page {PAGE}/{COUNT}" />
     <string id="RT_KeyCategory" text="Reinforcement Tracker" />
     <string id="RT_KeyName" text="Show or hide the tracker panel" />

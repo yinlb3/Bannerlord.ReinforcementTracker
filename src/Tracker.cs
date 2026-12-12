@@ -39,7 +39,10 @@ namespace Bannerlord.ReinforcementTracker
 
         private static FieldInfo _battleField;
         private static MethodInfo _scoreStrengthMethod;
-        private static MethodInfo _joinThresholdMethod;
+        private static MethodInfo _isBalanceAllowedMethod;
+        private static MethodInfo _balanceBeforeMethod;
+        private static MethodInfo _isFieldMethod;
+        private static MethodInfo _troopCapacityMethod;
         private static MethodInfo _typeAllowedMethod;
         private static MethodInfo _balanceScoreMethod;
         private static MethodInfo _relationScoreMethod;
@@ -58,6 +61,9 @@ namespace Bannerlord.ReinforcementTracker
         // The panel stays a plain overlay layer: paging is done with two
         // rebindable keys instead of taking mouse focus.
         private const int PageSize = 20;
+        // Rebuild interval; also the time step handed to the rebuild so the
+        // retry and strength timers advance at wall-clock speed.
+        private const float RefreshInterval = 1f;
         private static int _page;
         private static bool _pageUpWasDown;
         private static bool _pageDownWasDown;
@@ -67,6 +73,10 @@ namespace Bannerlord.ReinforcementTracker
         private static Func<object, object> _timerGetter;
         private static FieldInfo _timerField;
         private static bool _timerProbed;
+
+        // Rebuilding the table also refreshes the battle's strength table;
+        // once a second is enough and keeps large battles smooth.
+        private static float _strengthTimer;
 
         public static void Tick(float dt)
         {
@@ -116,8 +126,8 @@ namespace Bannerlord.ReinforcementTracker
                 _refreshTimer -= dt;
                 if (_refreshTimer <= 0f)
                 {
-                    _refreshTimer = 0.25f;
-                    Refresh(mission, dt);
+                    _refreshTimer = RefreshInterval;
+                    Refresh(mission, RefreshInterval);
                 }
             }
         }
@@ -241,9 +251,8 @@ namespace Bannerlord.ReinforcementTracker
         private static void Refresh(Mission mission, float dt)
         {
             List<RowInfo> rows;
-            int total;
             string error;
-            BuildRows(mission, dt, out rows, out total, out error);
+            BuildRows(mission, dt, out rows, out error);
 
             if (error != null)
             {
@@ -261,7 +270,6 @@ namespace Bannerlord.ReinforcementTracker
                 return;
             }
 
-            float limit = JoinThreshold();
             int pageCount = (rows.Count + PageSize - 1) / PageSize;
             if (pageCount < 1)
             {
@@ -310,8 +318,12 @@ namespace Bannerlord.ReinforcementTracker
             _vm.TitleSeparator = Texts.TitleSeparator;
             _vm.EnemyCount = enemy.ToString();
             _vm.TitleSuffix = Texts.TitleSuffix;
-            _vm.Footer = Texts.ToggleHint(ToggleDisplay());
-            _vm.FooterLegend = Texts.FooterLegend(limit);
+            _vm.Footer = Texts.ToggleHint(
+                ToggleDisplay(),
+                KeyText(PrevPageKey()),
+                KeyText(NextPageKey()));
+            _vm.FooterLegend = Texts.FooterLegend(RsConstants.Extracted);
+            _vm.Degraded = !RsConstants.Extracted;
             _vm.PageText = Texts.Page(_page + 1, pageCount);
             _vm.IsEmpty = rows.Count == 0;
 
@@ -319,9 +331,16 @@ namespace Bannerlord.ReinforcementTracker
             _vm.ShowMembers = !TrackerSettings.IsHidden(settings.MembersMode);
             _vm.ShowDistance = !TrackerSettings.IsHidden(settings.DistanceMode);
             _vm.ShowTimer = !TrackerSettings.IsHidden(settings.TimerMode);
-            _vm.ShowRate = !TrackerSettings.IsHidden(settings.RateMode);
+            _vm.ShowRate = settings.ShowState;
 
             SyncRows(rows.GetRange(start, count), start);
+        }
+
+        private enum ReinforceState
+        {
+            Unknown,
+            Yes,
+            No
         }
 
         private sealed class RowInfo
@@ -342,8 +361,9 @@ namespace Bannerlord.ReinforcementTracker
             public float Seconds;
             public string TimerColor;
             public string Clan;
-            public float Rate;
-            public string RateColor;
+            public BattleSideEnum SideEnum;
+            public ReinforceState State;
+            public string StateColor;
         }
 
         // Collects the rows for the panel. Failures come back as a message so
@@ -352,11 +372,9 @@ namespace Bannerlord.ReinforcementTracker
             Mission mission,
             float dt,
             out List<RowInfo> rows,
-            out int total,
             out string error)
         {
             rows = new List<RowInfo>();
-            total = 0;
             error = null;
 
             if (!EnsureCore(mission, dt))
@@ -389,21 +407,26 @@ namespace Bannerlord.ReinforcementTracker
                 ? _battleField.GetValue(_core) as MapEvent
                 : null;
 
-            // Share is read from the battle's strength table, so refresh
-            // that table once per rebuild instead of once per row.
+            // Share is read from the battle's strength table. The game keeps
+            // that table current on its own, so refreshing it once a second
+            // is enough; doing it on every rebuild costs time in big battles.
             if (battle != null)
             {
-                try
+                _strengthTimer -= dt;
+                if (_strengthTimer <= 0f)
                 {
-                    battle.RecalculateStrengthOfSides();
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex);
+                    _strengthTimer = 1f;
+                    try
+                    {
+                        battle.RecalculateStrengthOfSides();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(ex);
+                    }
                 }
             }
 
-            float joinLimit = JoinThreshold();
             float searchRadius = SearchRadius();
             TrackerSettings settings = TrackerSettings.Current;
 
@@ -446,18 +469,11 @@ namespace Bannerlord.ReinforcementTracker
                         continue;
                     }
 
-                    total++;
-
-                    float share = SideShare(party, side, battle);
-                    float rate;
-                    string rateColor;
-                    Evaluate(party, side, battle, share, joinLimit,
-                        out rate, out rateColor);
-
                     RowInfo row = new RowInfo();
                     row.Party = party;
                     float sortKey = TimerSortKey(timer);
                     row.SortKey = sortKey;
+                    row.SideEnum = ToSideEnum(side, battle);
                     row.Name = party.Name.ToString();
                     row.Side = sideText;
                     row.SideColor = sideColor;
@@ -473,8 +489,6 @@ namespace Bannerlord.ReinforcementTracker
                     row.Timer = TimerText(timer);
                     row.Seconds = sortKey;
                     row.TimerColor = TimerColor(sortKey);
-                    row.Rate = rate;
-                    row.RateColor = rateColor;
                     rows.Add(row);
                 }
             }
@@ -488,14 +502,17 @@ namespace Bannerlord.ReinforcementTracker
             {
                 return a.SortKey.CompareTo(b.SortKey);
             });
+
+            Simulate(rows, battle);
         }
 
         private static void SyncRows(
             List<RowInfo> rows,
             int start)
         {
-            // The list scrolls, so every row is created; the panel never
-            // silently drops candidates from the table.
+            // One page at a time. Row view models are reused instead of being
+            // recreated on every rebuild, which would make the table flicker
+            // and churn the garbage collector.
             int count = rows == null ? 0 : rows.Count;
 
             // Reuse the existing row view models; recreating them every tick
@@ -515,15 +532,13 @@ namespace Bannerlord.ReinforcementTracker
             bool membersGrade = TrackerSettings.IsGrade(settings.MembersMode);
             bool distanceGrade = TrackerSettings.IsGrade(settings.DistanceMode);
             bool timerGrade = TrackerSettings.IsGrade(settings.TimerMode);
-            bool rateGrade = TrackerSettings.IsGrade(settings.RateMode);
             bool showMembers =
                 !TrackerSettings.IsHidden(settings.MembersMode);
             bool showDistance =
                 !TrackerSettings.IsHidden(settings.DistanceMode);
             bool showTimer =
                 !TrackerSettings.IsHidden(settings.TimerMode);
-            bool showRate =
-                !TrackerSettings.IsHidden(settings.RateMode);
+            bool showState = settings.ShowState;
 
             for (int i = 0; i < count; i++)
             {
@@ -550,16 +565,25 @@ namespace Bannerlord.ReinforcementTracker
                     ? Texts.TimerGrade(row.Seconds)
                     : row.Timer;
                 item.TimerColor = row.TimerColor;
-                item.RateText = row.Rate < 0f
-                    ? "--"
-                    : rateGrade
-                        ? Texts.RateGrade(row.Rate)
-                        : ((int)(row.Rate * 100f)).ToString() + "%";
-                item.RateColor = row.RateColor;
+                item.RateText = StateText(row.State);
+                item.RateColor = row.StateColor;
                 item.ShowMembers = showMembers;
                 item.ShowDistance = showDistance;
                 item.ShowTimer = showTimer;
-                item.ShowRate = showRate;
+                item.ShowRate = showState;
+            }
+        }
+
+        private static string StateText(ReinforceState state)
+        {
+            switch (state)
+            {
+                case ReinforceState.Yes:
+                    return Texts.StateYes;
+                case ReinforceState.No:
+                    return Texts.StateNo;
+                default:
+                    return "--";
             }
         }
 
@@ -868,39 +892,137 @@ namespace Bannerlord.ReinforcementTracker
             return "#9AA0A6FF";
         }
 
-        // Ask Reinforcement System's own scoring methods instead of copying
-        // its coefficients: balance, relation and traits come from RS_Score,
-        // and the two bias values come from RS Settings.
-        private static void Evaluate(
-            MobileParty party,
-            object side,
-            MapEvent battle,
-            float share,
-            float limit,
-            out float rate,
-            out string color)
+        // Walks the queue in arrival order and decides whether RS would let
+        // each party join. A party that would join adds its strength to its
+        // side, so later parties see the updated balance. Deaths are assumed
+        // to be zero: strength only changes when a party is allowed in.
+        private static void Simulate(List<RowInfo> rows, MapEvent battle)
         {
-            rate = -1f;
-            color = "#9AA0A6FF";
-
-            if (party == null || side == null || battle == null ||
-                _balanceScoreMethod == null ||
-                _relationScoreMethod == null ||
-                _traitScoreMethod == null)
+            if (battle == null || rows.Count == 0)
             {
                 return;
             }
 
-            bool enemySide = side.ToString() != battle.PlayerSide.ToString();
+            float[] strengths = battle.StrengthOfSide;
+            float totalStrength = 0f;
+            if (strengths != null && strengths.Length >= 2)
+            {
+                totalStrength = strengths[0] + strengths[1];
+            }
+
+            float defenderShare = DefenderShare();
+            float[] share = new float[2];
+            share[1] = defenderShare;
+            share[0] = 1f - defenderShare;
+
+            short[] howmany = ReadHowmany();
+            int[] count = new int[2];
+            count[0] = howmany.Length > 0 ? howmany[0] : 0;
+            count[1] = howmany.Length > 1 ? howmany[1] : 0;
+
+            int healthy = HealthyMembers(battle);
+            int capacity = TroopCapacity();
+            bool[] first = new bool[2] { true, true };
+
+            for (int i = 0; i < rows.Count; i++)
+            {
+                RowInfo row = rows[i];
+                int index = row.SideEnum == BattleSideEnum.Defender ? 1 : 0;
+                float strength = PartyStrength(row.Party, row.SideEnum);
+                float part = totalStrength > 0f
+                    ? strength / totalStrength
+                    : 0f;
+
+                float sum = share[0] + share[1];
+                float after = sum > 0f
+                    ? (share[index] + part) / (sum + part)
+                    : 0.5f;
+                float defenderAfter = index == 1 ? after : 1f - after;
+
+                ReinforceState state = Decide(
+                    row.Party,
+                    row.SideEnum,
+                    battle,
+                    defenderAfter,
+                    count[index],
+                    healthy,
+                    capacity,
+                    first[index]);
+
+                row.State = state;
+                row.StateColor = state == ReinforceState.Yes
+                    ? "#27AE60FF"
+                    : state == ReinforceState.No
+                        ? "#EB5757FF"
+                        : "#9AA0A6FF";
+                if (state == ReinforceState.Yes)
+                {
+                    share[index] += part;
+                    count[index]++;
+                    first[index] = false;
+                }
+            }
+        }
+
+        // Reproduces RS_Score.Filter_2_Main for one party with the random
+        // term replaced by its mean. The balance gate and every score come
+        // from RS; only the literals fall back to RsConstants when the IL
+        // scan failed.
+        private static ReinforceState Decide(
+            MobileParty party,
+            BattleSideEnum side,
+            MapEvent battle,
+            float defenderAfter,
+            int howmany,
+            int healthy,
+            int capacity,
+            bool first)
+        {
+            if (party == null || battle == null)
+            {
+                return ReinforceState.Unknown;
+            }
+
+            if (_isBalanceAllowedMethod != null && _core != null)
+            {
+                bool allowed;
+                try
+                {
+                    allowed = Convert.ToBoolean(
+                        _isBalanceAllowedMethod.Invoke(
+                            _core,
+                            new object[] { side, defenderAfter, first }));
+                }
+                catch
+                {
+                    return ReinforceState.Unknown;
+                }
+
+                if (!allowed)
+                {
+                    return ReinforceState.No;
+                }
+            }
+
+            if (_balanceScoreMethod == null ||
+                _relationScoreMethod == null ||
+                _traitScoreMethod == null)
+            {
+                return ReinforceState.Unknown;
+            }
+
+            bool enemySide = side != battle.PlayerSide;
             BattleSideEnum playerSide = battle.PlayerSide;
             BattleSideEnum otherSide = playerSide == BattleSideEnum.Attacker
                 ? BattleSideEnum.Defender
                 : BattleSideEnum.Attacker;
-            BattleSideEnum targetSide = enemySide ? otherSide : playerSide;
-
             bool debug = DebugMode();
-            float balanceWeight = debug ? 0.5f : 0.6f;
-            float relationWeight = debug ? 0.4f : 0.3f;
+            float balanceWeight = debug
+                ? RsConstants.BalanceWeightDebug
+                : RsConstants.BalanceWeight;
+            float relationWeight = debug
+                ? RsConstants.RelationWeightDebug
+                : RsConstants.RelationWeight;
 
             float balance;
             float relation;
@@ -908,9 +1030,14 @@ namespace Bannerlord.ReinforcementTracker
             float penalty;
             try
             {
-                balance = Convert.ToSingle(
-                    _balanceScoreMethod.Invoke(
-                        null, new object[] { party, targetSide }));
+                balance = side == BattleSideEnum.Attacker
+                    ? 1f - defenderAfter
+                    : defenderAfter;
+                if (balance > RsConstants.BalanceCap)
+                {
+                    balance = RsConstants.BalanceCap;
+                }
+
                 relation = Convert.ToSingle(
                     _relationScoreMethod.Invoke(
                         null,
@@ -933,9 +1060,10 @@ namespace Bannerlord.ReinforcementTracker
                             balanceWeight,
                             relationWeight
                         }));
-                penalty = Convert.ToSingle(
-                    _powerPenaltyMethod.Invoke(
-                        null, new object[] { party, targetSide }));
+                penalty = _powerPenaltyMethod != null
+                    ? Convert.ToSingle(_powerPenaltyMethod.Invoke(
+                        null, new object[] { party, side }))
+                    : 0f;
             }
             catch (Exception ex)
             {
@@ -944,95 +1072,30 @@ namespace Bannerlord.ReinforcementTracker
                     _scoreFailureLogged = true;
                     Log.Error(ex);
                 }
-                return;
-            }
 
-            // Filter_2_Main uses 0.6/0.3 normally and 0.5/0.4 in debug mode;
-            // the random term is random.Next(0, 11) / 100, so its mean is
-            // 0.05 and its width is 0.10.
-            const float RandomMean = 0.05f;
-            const float RandomRange = 0.10f;
+                return ReinforceState.Unknown;
+            }
 
             float total = balance * balanceWeight +
                 relation * relationWeight +
-                RandomMean +
+                RsConstants.RandomMean +
                 trait;
             total = Clamp(total, 0f, 1f);
-            float need = NeedScore(party, enemySide, penalty, battle);
 
-            float chance = (total - RandomMean + RandomRange - need) /
-                RandomRange;
-
-            // A side over the balance limit is not released even if the
-            // individual score passes, so show 0% in that case.
-            if (share >= 0f && limit > 0f && share > limit)
-            {
-                chance = 0f;
-                color = "#A93226FF";
-            }
-            else if (chance >= 0.70f)
-            {
-                color = "#27AE60FF";
-            }
-            else if (chance >= 0.40f)
-            {
-                color = "#F2C94CFF";
-            }
-            else
-            {
-                color = "#EB5757FF";
-            }
-
-            chance = Clamp(chance, 0f, 1f);
-            rate = chance;
-        }
-
-        private static float NeedScore(
-            MobileParty party,
-            bool enemySide,
-            float penalty,
-            MapEvent battle)
-        {
-            float count = 0f;
-            if (_howmanyField != null && _core != null)
-            {
-                try
-                {
-                    short[] howmany = _howmanyField.GetValue(_core)
-                        as short[];
-                    if (howmany != null && howmany.Length >= 2)
-                    {
-                        count = enemySide ? howmany[1] : howmany[0];
-                    }
-                }
-                catch
-                {
-                }
-            }
-
+            float count = howmany;
             if (party.Army != null && party.Army.LeaderParty == party)
             {
-                count += 5f;
+                count += RsConstants.ArmyBonus;
             }
 
-            int healthy = 0;
-            if (battle != null)
+            if (healthy > 0)
             {
-                try
+                int baseCapacity = Math.Max(100, capacity);
+                if (healthy > baseCapacity)
                 {
-                    foreach (PartyBase entry in battle.InvolvedParties)
-                    {
-                        healthy += entry.NumberOfHealthyMembers;
-                    }
+                    count += (healthy - baseCapacity) /
+                        (baseCapacity * RsConstants.HealthyCoefficient);
                 }
-                catch
-                {
-                }
-            }
-
-            if (healthy > 100)
-            {
-                count += (healthy - 100) / (100f * 0.15f);
             }
 
             if (!party.IsBandit)
@@ -1041,18 +1104,187 @@ namespace Bannerlord.ReinforcementTracker
             }
 
             int bias = Chance(enemySide);
-            bool debug = DebugMode();
-            if (enemySide)
+            bias -= debug
+                ? (enemySide ? RsConstants.EnemyBiasDebug
+                             : RsConstants.PlayerBiasDebug)
+                : (enemySide ? RsConstants.EnemyBiasNormal
+                             : RsConstants.PlayerBiasNormal);
+            bias = Math.Max(0, Math.Min(100, bias));
+            float need = (100f + count - bias) / 100f;
+
+            if (total > need)
             {
-                bias -= debug ? 0 : 5;
-            }
-            else
-            {
-                bias -= debug ? 5 : 10;
+                return ReinforceState.Yes;
             }
 
-            bias = Math.Max(0, Math.Min(100, bias));
-            return (100f + count - bias) / 100f;
+            float relationNeeded = IsField()
+                ? RsConstants.ExemptThreshold
+                : side == BattleSideEnum.Defender
+                    ? RsConstants.ExemptThreshold
+                    : SameFaction(party, battle, side)
+                        ? RsConstants.SameFactionExempt
+                        : RsConstants.ExemptThreshold;
+
+            return relation >= relationNeeded
+                ? ReinforceState.Yes
+                : ReinforceState.No;
+        }
+
+        private static int TroopCapacity()
+        {
+            if (_troopCapacityMethod != null && _core != null)
+            {
+                try
+                {
+                    return Convert.ToInt32(
+                        _troopCapacityMethod.Invoke(_core, null));
+                }
+                catch
+                {
+                }
+            }
+
+            return 100;
+        }
+
+        private static float DefenderShare()
+        {
+            if (_balanceBeforeMethod != null)
+            {
+                try
+                {
+                    return Convert.ToSingle(
+                        _balanceBeforeMethod.Invoke(null, null));
+                }
+                catch
+                {
+                }
+            }
+
+            return 0.5f;
+        }
+
+        private static short[] ReadHowmany()
+        {
+            if (_howmanyField != null && _core != null)
+            {
+                try
+                {
+                    short[] howmany =
+                        _howmanyField.GetValue(_core) as short[];
+                    if (howmany != null)
+                    {
+                        return howmany;
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return new short[2];
+        }
+
+        private static float PartyStrength(
+            MobileParty party,
+            BattleSideEnum side)
+        {
+            if (_scoreStrengthMethod == null)
+            {
+                return 0f;
+            }
+
+            try
+            {
+                return Convert.ToSingle(
+                    _scoreStrengthMethod.Invoke(
+                        null, new object[] { party, side }));
+            }
+            catch
+            {
+                return 0f;
+            }
+        }
+
+        private static bool IsField()
+        {
+            if (_isFieldMethod != null && _core != null)
+            {
+                try
+                {
+                    return Convert.ToBoolean(
+                        _isFieldMethod.Invoke(_core, null));
+                }
+                catch
+                {
+                }
+            }
+
+            Mission mission = Mission.Current;
+            return mission == null || !mission.IsSiegeBattle;
+        }
+
+        private static bool SameFaction(
+            MobileParty party,
+            MapEvent battle,
+            BattleSideEnum side)
+        {
+            try
+            {
+                PartyBase leader = battle.GetLeaderParty(side);
+                return leader != null &&
+                    party.MapFaction != null &&
+                    party.MapFaction == leader.MapFaction;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static BattleSideEnum ToSideEnum(
+            object side,
+            MapEvent battle)
+        {
+            try
+            {
+                if (side != null)
+                {
+                    return (BattleSideEnum)side;
+                }
+            }
+            catch
+            {
+            }
+
+            return battle == null ||
+                battle.PlayerSide == BattleSideEnum.Attacker
+                ? BattleSideEnum.Defender
+                : BattleSideEnum.Attacker;
+        }
+
+        // Summed once per rebuild instead of once per row; the number only
+        // changes when parties join or leave the battle.
+        private static int HealthyMembers(MapEvent battle)
+        {
+            if (battle == null)
+            {
+                return 0;
+            }
+
+            int healthy = 0;
+            try
+            {
+                foreach (PartyBase entry in battle.InvolvedParties)
+                {
+                    healthy += entry.NumberOfHealthyMembers;
+                }
+            }
+            catch
+            {
+            }
+
+            return healthy;
         }
 
         private static float SearchRadius()
@@ -1187,83 +1419,6 @@ namespace Bannerlord.ReinforcementTracker
             text = Texts.SideEnemy;
             color = "#EF476FFF";
             return SideKind.Enemy;
-        }
-
-        // Share of the battle strength the party's own side would hold after
-        // the party joined. Reinforcement System only lets a side receive
-        // reinforcements while it stays below a threshold (RS_Calculate_Join),
-        // so this value is the number the player can actually reason about.
-        private static float SideShare(
-            MobileParty party,
-            object side,
-            MapEvent battle)
-        {
-            if (party == null || side == null || battle == null ||
-                _scoreStrengthMethod == null)
-            {
-                return -1f;
-            }
-
-            float strength;
-            try
-            {
-                strength = Convert.ToSingle(
-                    _scoreStrengthMethod.Invoke(
-                        null, new object[] { party, side }));
-            }
-            catch
-            {
-                return -1f;
-            }
-
-            if (strength <= 0f)
-            {
-                return -1f;
-            }
-
-            float[] strengths = battle.StrengthOfSide;
-            if (strengths == null || strengths.Length < 2)
-            {
-                return -1f;
-            }
-
-            bool attacker = side.ToString() == "Attacker";
-            float attack = strengths[0];
-            float defend = strengths[1];
-            if (attacker)
-            {
-                attack += strength;
-            }
-            else
-            {
-                defend += strength;
-            }
-
-            float total = attack + defend;
-            if (total <= 0f)
-            {
-                return -1f;
-            }
-
-            return (attacker ? attack : defend) / total;
-        }
-
-        private static float JoinThreshold()
-        {
-            if (_core == null || _joinThresholdMethod == null)
-            {
-                return -1f;
-            }
-
-            try
-            {
-                return Convert.ToSingle(
-                    _joinThresholdMethod.Invoke(_core, null));
-            }
-            catch
-            {
-                return -1f;
-            }
         }
 
         private static int ManCount(MobileParty party)
@@ -1490,7 +1645,10 @@ namespace Bannerlord.ReinforcementTracker
                 sb.Append(Texts.More(hidden)).Append("\n");
             }
 
-            sb.Append(Texts.ToggleHint(ToggleDisplay()));
+            sb.Append(Texts.ToggleHint(
+                ToggleDisplay(),
+                KeyText(PrevPageKey()),
+                KeyText(NextPageKey())));
             return sb.ToString();
         }
 
@@ -1542,12 +1700,16 @@ namespace Bannerlord.ReinforcementTracker
                     _battleField = coreType.GetField("battle", All);
                     _howmanyField = coreType.GetField("howmany", All);
 
-                    // The threshold and type filter are abstract on RS_Core
-                    // and implemented by the field/siege variants, so prefer
-                    // the instance type's override.
-                    _joinThresholdMethod = t.GetMethod(
-                        "RS_GetJoinThreshold", All) ??
-                        coreType.GetMethod("RS_GetJoinThreshold", All);
+                    // The type filter and the field/siege split live on the
+                    // instance type; the balance gate is on RS_Core itself.
+                    _isBalanceAllowedMethod = coreType.GetMethod(
+                        "RS_IsBalanceAllowed", All);
+                    _isFieldMethod = t.GetMethod("RS_IsField", All) ??
+                        coreType.GetMethod("RS_IsField", All);
+                    _troopCapacityMethod = t.GetMethod(
+                        "RS_TroopCapacityForScore", All) ??
+                        coreType.GetMethod(
+                            "RS_TroopCapacityForScore", All);
                     _typeAllowedMethod = t.GetMethod(
                         "RS_IsPartyTypeAllowed", All) ??
                         coreType.GetMethod("RS_IsPartyTypeAllowed", All);
@@ -1561,6 +1723,8 @@ namespace Bannerlord.ReinforcementTracker
                     {
                         _getJoinableSideMethod = libraryType.GetMethod(
                             "GetJoinableSide", All);
+                        _balanceBeforeMethod = libraryType.GetMethod(
+                            "PowerBalanceInMission", All);
                     }
 
                     Type scoreType = coreType.Assembly.GetType(
@@ -1577,6 +1741,7 @@ namespace Bannerlord.ReinforcementTracker
                             "Calculate_TraitScore", All);
                         _powerPenaltyMethod = scoreType.GetMethod(
                             "PowerPenalty", All);
+                        RsConstants.Load(scoreType);
                     }
 
                     Type settingsType = coreType.Assembly.GetType(
@@ -1925,6 +2090,10 @@ namespace Bannerlord.ReinforcementTracker
             _retryTimer = 0f;
             _refreshTimer = 0f;
             _keyRetryTimer = 0f;
+            _strengthTimer = 0f;
+            // Let the next battle log score failures again instead of
+            // inheriting the suppression from this one.
+            _scoreFailureLogged = false;
 
             // Give the panel another chance in the next mission even if the
             // prefab failed to load once.

@@ -6,7 +6,6 @@
   <strings>
     <string id="RT_Header" text="援軍追蹤" />
     <string id="RT_Title" text="援軍追蹤 ({COUNT})" />
-    <string id="RT_TitleWithMen" text="援軍追蹤 ({COUNT}) · {TROOPS} 人" />
     <string id="RT_TitlePrefix" text="援軍追蹤 (" />
     <string id="RT_TitleSeparator" text=" / " />
     <string id="RT_TitleSuffix" text=")" />
@@ -24,27 +23,16 @@
     <string id="RT_ColMembers" text="人數" />
     <string id="RT_ColDistance" text="距離" />
     <string id="RT_ColTimer" text="倒計時" />
-    <string id="RT_ColShare" text="佔比" />
-    <string id="RT_ColVerdict" text="通過率" />
-    <string id="RT_ColState" text="狀態" />
-    <string id="RT_StateCandidate" text="候選" />
-    <string id="RT_StateCollected" text="待平衡" />
-    <string id="RT_StateQueued" text="已加入" />
-    <string id="RT_VerdictUnknown" text="--" />
-    <string id="RT_VerdictHigh" text="很可能" />
-    <string id="RT_VerdictLikely" text="可能" />
-    <string id="RT_VerdictMaybe" text="邊緣" />
-    <string id="RT_VerdictUnlikely" text="不太可能" />
     <string id="RT_PartyCaravan" text="商隊" />
     <string id="RT_PartyVillager" text="村民" />
     <string id="RT_PartyMilitia" text="民兵" />
     <string id="RT_PartyPatrol" text="巡邏隊" />
     <string id="RT_PartyLord" text="領主" />
-    <string id="RT_PartyBanditBoss" text="盜匪" />
     <string id="RT_PartyBandit" text="盜匪" />
-    <string id="RT_PartyHero" text="英雄" />
     <string id="RT_PartyGeneric" text="其他" />
-    <string id="RT_ColRate" text="增援率" />
+    <string id="RT_ColRate" text="增援状态" />
+    <string id="RT_StateYes" text="增援" />
+    <string id="RT_StateNo" text="不增援" />
     <string id="RT_GradeLarge" text="大" />
     <string id="RT_GradeMedium" text="中" />
     <string id="RT_GradeSmall" text="小" />
@@ -54,7 +42,6 @@
     <string id="RT_GradeSoon" text="即將" />
     <string id="RT_GradeHigh" text="高" />
     <string id="RT_GradeLow" text="低" />
-    <string id="RT_GradeVeryLow" text="極低" />
     <string id="RT_SettingsGroupSides" text="陣營" />
     <string id="RT_SettingsGroupTypes" text="類型" />
     <string id="RT_SettingsMembersMode" text="人數顯示" />
@@ -62,9 +49,9 @@
     <string id="RT_SettingsDistanceMode" text="距離顯示" />
     <string id="RT_SettingsDistanceModeHint" text="數值顯示具體距離，等級按搜索半徑的三分之一/三分之二顯示近/中/遠，隱藏則不顯示該欄。" />
     <string id="RT_SettingsTimerMode" text="倒計時顯示" />
+    <string id="RT_SettingsShowState" text="显示增援状态" />
+    <string id="RT_SettingsShowStateHint" text="显示每支候选部队按 RS 规则是否会增援。" />
     <string id="RT_SettingsTimerModeHint" text="數值顯示具體時間，等級顯示即將/接近/較遠，隱藏則不顯示該欄。" />
-    <string id="RT_SettingsRateMode" text="增援率顯示" />
-    <string id="RT_SettingsRateModeHint" text="數值顯示百分比，等級顯示高/中/低/極低，隱藏則不顯示該欄。" />
     <string id="RT_SettingsAllSides" text="全部陣營" />
     <string id="RT_SettingsAllSidesHint" text="勾選後自動選中家族、友方、敵方。" />
     <string id="RT_SettingsFamily" text="家族" />
@@ -91,28 +78,14 @@
     <string id="RT_SettingsOtherHint" text="顯示不屬於以上類型的部隊。" />
     <string id="RT_SettingsDisplayName" text="援軍追蹤" />
     <string id="RT_SettingsGroupColumns" text="顯示欄" />
-    <string id="RT_SettingsShowType" text="顯示部隊類型" />
-    <string id="RT_SettingsShowTypeHint" text="顯示部隊類型這一欄。" />
-    <string id="RT_SettingsShowMembers" text="顯示部隊人數" />
-    <string id="RT_SettingsShowMembersHint" text="顯示該部隊的兵員數量。" />
-    <string id="RT_SettingsShowDistance" text="顯示距離" />
-    <string id="RT_SettingsShowDistanceHint" text="顯示該部隊與你在地圖上的距離。" />
-    <string id="RT_SettingsShowShare" text="顯示戰力佔比" />
-    <string id="RT_SettingsShowShareHint" text="顯示這支部隊加入後其所屬陣營的戰力佔比。佔比不高於系統門檻時，援軍才可能加入。" />
-    <string id="RT_SettingsShowClan" text="顯示家族" />
-    <string id="RT_SettingsShowClanHint" text="顯示該部隊所屬的家族。" />
-    <string id="RT_SettingsShowVerdict" text="顯示判定" />
-    <string id="RT_SettingsShowVerdictHint" text="按 Reinforcement System 的評分函數估算該部隊是否可能加入。" />
-    <string id="RT_SettingsShowState" text="顯示狀態" />
-    <string id="RT_SettingsShowStateHint" text="顯示該部隊目前是候選、待平衡還是已加入。" />
     <string id="RT_SideFamily" text="家族" />
     <string id="RT_SideFriendly" text="友方" />
     <string id="RT_SideEnemy" text="敵方" />
     <string id="RT_SideAttacker" text="進攻方" />
     <string id="RT_SideDefender" text="防守方" />
-    <string id="RT_ToggleHint" text="{KEY}：關閉 · PgUp/PgDn 翻頁" />
-    <string id="RT_FooterLegend" text="增援率=個人評分通過概率 · 佔比越低越可能加入" />
-    <string id="RT_FooterLegendShare" text="增援率=個人評分通過概率 · 佔比不超過 {LIMIT}% 才可能加入" />
+    <string id="RT_ToggleHint" text="{KEY}：關閉 · {PREV}/{NEXT} 翻頁" />
+    <string id="RT_FooterLegend" text="增援状态=按 RS 规则判定 · 假定无阵亡，按到达顺序推演" />
+    <string id="RT_FooterLegendShare" text="内置常量（RS 参数未读取）" />
     <string id="RT_KeyCategory" text="援軍追蹤" />
     <string id="RT_KeyName" text="顯示/隱藏援軍追蹤面板" />
     <string id="RT_KeyDesc" text="在戰鬥中顯示或隱藏援軍追蹤面板。" />

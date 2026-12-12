@@ -259,10 +259,29 @@ namespace Bannerlord.ReinforcementTracker
             get { return Texts.ColTimer; }
         }
 
+        private bool _degraded;
+
+        [DataSourceProperty]
+        public bool Degraded
+        {
+            get { return _degraded; }
+            set
+            {
+                if (_degraded == value)
+                {
+                    return;
+                }
+
+                _degraded = value;
+                OnPropertyChanged(nameof(Degraded));
+                OnPropertyChanged(nameof(ColRate));
+            }
+        }
+
         [DataSourceProperty]
         public string ColRate
         {
-            get { return Texts.ColRate; }
+            get { return Texts.ColRate + (_degraded ? "*" : ""); }
         }
 
         [DataSourceProperty]
