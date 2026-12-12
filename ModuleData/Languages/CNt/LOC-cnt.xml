@@ -12,6 +12,35 @@
     <string id="RT_ReadFailed" text="讀取失敗" />
     <string id="RT_NoList" text="沒有候選列表" />
     <string id="RT_Unknown" text="？" />
+    <string id="RT_ColIndex" text="#" />
+    <string id="RT_ColSide" text="陣營" />
+    <string id="RT_ColName" text="部隊" />
+    <string id="RT_ColType" text="類型" />
+    <string id="RT_ColMembers" text="人數" />
+    <string id="RT_ColDistance" text="距離" />
+    <string id="RT_ColTimer" text="倒計時" />
+    <string id="RT_ColState" text="狀態" />
+    <string id="RT_StateCandidate" text="候選" />
+    <string id="RT_StateCollected" text="已確認" />
+    <string id="RT_StateQueued" text="已排定" />
+    <string id="RT_PartyCaravan" text="商隊" />
+    <string id="RT_PartyVillager" text="村民" />
+    <string id="RT_PartyMilitia" text="民兵" />
+    <string id="RT_PartyLord" text="領主" />
+    <string id="RT_PartyBanditBoss" text="匪首" />
+    <string id="RT_PartyBandit" text="匪徒" />
+    <string id="RT_PartyHero" text="英雄" />
+    <string id="RT_PartyGeneric" text="部隊" />
+    <string id="RT_SettingsDisplayName" text="援軍追蹤" />
+    <string id="RT_SettingsGroupColumns" text="顯示欄" />
+    <string id="RT_SettingsShowType" text="顯示部隊類型" />
+    <string id="RT_SettingsShowTypeHint" text="顯示部隊類型這一欄。" />
+    <string id="RT_SettingsShowMembers" text="顯示部隊人數" />
+    <string id="RT_SettingsShowMembersHint" text="顯示該部隊的兵員數量。" />
+    <string id="RT_SettingsShowDistance" text="顯示距離" />
+    <string id="RT_SettingsShowDistanceHint" text="顯示該部隊與你在地圖上的距離。" />
+    <string id="RT_SettingsShowState" text="顯示狀態" />
+    <string id="RT_SettingsShowStateHint" text="顯示該部隊目前是候選、已確認還是已排定生成。" />
     <string id="RT_SideAttacker" text="進攻方" />
     <string id="RT_SideDefender" text="防守方" />
     <string id="RT_ToggleHint" text="{KEY}：開關" />

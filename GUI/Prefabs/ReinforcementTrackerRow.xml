@@ -1,0 +1,61 @@
+<Window>
+  <ListPanel WidthSizePolicy="StretchToParent"
+             HeightSizePolicy="Fixed" SuggestedHeight="20"
+             StackLayout.LayoutMethod="HorizontalLeftToRight">
+    <Children>
+      <Widget WidthSizePolicy="Fixed" SuggestedWidth="3"
+              HeightSizePolicy="StretchToParent"
+              MarginTop="3" MarginBottom="3" MarginRight="6"
+              Sprite="BlankWhiteSquare_9" Color="@SideColor" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="25"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@Index"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.TextVerticalAlignment="Center" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="40"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@Side"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.FontColor="@SideColor"
+                  Brush.TextVerticalAlignment="Center" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="200"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@NameText"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.TextVerticalAlignment="Center" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="70"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@TypeText"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.FontColor="#CCFFFFFF"
+                  Brush.TextVerticalAlignment="Center"
+                  IsVisible="@ShowType" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="52"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@MembersText"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.TextVerticalAlignment="Center"
+                  IsVisible="@ShowMembers" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="52"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@DistanceText"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.FontColor="#CCFFFFFF"
+                  Brush.TextVerticalAlignment="Center"
+                  IsVisible="@ShowDistance" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="58"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@TimerText"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.FontColor="@StateColor"
+                  Brush.TextVerticalAlignment="Center" />
+      <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="60"
+                  HeightSizePolicy="StretchToParent"
+                  Text="@StateText"
+                  Brush="AgentHUD.Interaction.Text"
+                  Brush.FontSize="15" Brush.FontColor="@StateColor"
+                  Brush.TextVerticalAlignment="Center"
+                  IsVisible="@ShowState" />
+    </Children>
+  </ListPanel>
+</Window>
