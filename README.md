@@ -42,37 +42,33 @@ a table, nearest arrival first:
 | `Men` | troops in the party |
 | `Dist` | map distance to your party |
 | `ETA` | time left before the party arrives |
-| `Share` | battle strength share the party's side would hold after it joins |
-| `Chance` | estimate of whether the party is likely to join |
+| `Rate` | estimated chance of passing the individual score check |
 
-`Share` is taken from Reinforcement System's own join rule
-(`RS_Calculate_Join`): a side receives the parties that already passed the
-individual check only while its share of the battle strength stays at or
-below the system's limit, 40% in field battles and 35% in sieges. The value
-turns green while the party's side is under that limit and red when it is
-over. The real check is made for the whole side at once, so the per-party
-value is an indication rather than a guarantee.
-
-`Chance` is an estimate built from Reinforcement System's own score
-functions: balance, relation and trait scores, the two MCM bias values and
-the current side strength. It calls the same functions as RS, so a formula
-change in RS is picked up at runtime; the random 0-10% component cannot be
-known in advance and is replaced by its average. `very likely`, `likely`,
-`maybe` and `unlikely` only indicate how the party is likely to be judged
-when it arrives.
+`Rate` is the estimated chance that the party passes the individual score
+check when it arrives: Reinforcement System's score margin is converted to
+a probability using its 0-10% random term (uniform). If the party's side is
+already over the balance limit (40% field, 35% siege), the value is forced
+to 0% because RS will not release that side even when the individual score
+passes. `Rate` can be shown as a percentage or as high/medium/low/very low,
+or hidden, in the settings.
 
 The panel is a plain overlay layer and never takes the mouse, so the player
 keeps controlling the character and the camera. Page it with the two
-rebindable keys (default PageUp/PageDown); the footer shows the current
-keys and the page number.
+rebindable keys (default PageUp/PageDown); paging wraps around at both ends,
+and the footer shows the current keys and the page number.
 
 The panel is read-only. It never changes who joins a battle, the arrival
 delay or any other Reinforcement System setting.
 
 ## Settings
 
-The columns after `Party` can be turned off in Options > Mod Options >
-Reinforcement Tracker.
+- `Men`, `Distance`, `Countdown` and `Reinforcement rate` each have three
+  modes: `Value` (number), `Grade` (large/medium/small and similar), or
+  `Hidden`.
+- The `Sides` group filters rows: all, family, friendly, enemy.
+  Selecting `All sides` selects the three below it.
+- The `Types` group filters rows: all, lords, patrols, villagers, militia,
+  caravans, bandits, other. Selecting `All types` selects every type.
 
 ### Hotkeys
 

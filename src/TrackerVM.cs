@@ -8,17 +8,20 @@ namespace Bannerlord.ReinforcementTracker
         private readonly MBBindingList<TrackerRowVM> _rows =
             new MBBindingList<TrackerRowVM>();
         private string _title = string.Empty;
+        private string _titlePrefix = string.Empty;
+        private string _titleSeparator = string.Empty;
+        private string _titleSuffix = string.Empty;
+        private string _friendlyCount = string.Empty;
+        private string _enemyCount = string.Empty;
         private string _footer = string.Empty;
         private string _footerLegend = string.Empty;
         private string _pageText = string.Empty;
         private bool _isVisible;
         private bool _isEmpty = true;
-        private bool _showType = true;
         private bool _showMembers = true;
         private bool _showDistance = true;
-        private bool _showShare = true;
-        private bool _showClan = true;
-        private bool _showVerdict = true;
+        private bool _showTimer = true;
+        private bool _showRate = true;
 
         [DataSourceProperty]
         public MBBindingList<TrackerRowVM> Rows
@@ -39,6 +42,86 @@ namespace Bannerlord.ReinforcementTracker
 
                 _title = value;
                 OnPropertyChanged(nameof(Title));
+            }
+        }
+
+        [DataSourceProperty]
+        public string TitlePrefix
+        {
+            get { return _titlePrefix; }
+            set
+            {
+                if (_titlePrefix == value)
+                {
+                    return;
+                }
+
+                _titlePrefix = value;
+                OnPropertyChanged(nameof(TitlePrefix));
+            }
+        }
+
+        [DataSourceProperty]
+        public string TitleSeparator
+        {
+            get { return _titleSeparator; }
+            set
+            {
+                if (_titleSeparator == value)
+                {
+                    return;
+                }
+
+                _titleSeparator = value;
+                OnPropertyChanged(nameof(TitleSeparator));
+            }
+        }
+
+        [DataSourceProperty]
+        public string TitleSuffix
+        {
+            get { return _titleSuffix; }
+            set
+            {
+                if (_titleSuffix == value)
+                {
+                    return;
+                }
+
+                _titleSuffix = value;
+                OnPropertyChanged(nameof(TitleSuffix));
+            }
+        }
+
+        [DataSourceProperty]
+        public string FriendlyCount
+        {
+            get { return _friendlyCount; }
+            set
+            {
+                if (_friendlyCount == value)
+                {
+                    return;
+                }
+
+                _friendlyCount = value;
+                OnPropertyChanged(nameof(FriendlyCount));
+            }
+        }
+
+        [DataSourceProperty]
+        public string EnemyCount
+        {
+            get { return _enemyCount; }
+            set
+            {
+                if (_enemyCount == value)
+                {
+                    return;
+                }
+
+                _enemyCount = value;
+                OnPropertyChanged(nameof(EnemyCount));
             }
         }
 
@@ -177,31 +260,9 @@ namespace Bannerlord.ReinforcementTracker
         }
 
         [DataSourceProperty]
-        public string ColShare
+        public string ColRate
         {
-            get { return Texts.ColShare; }
-        }
-
-        [DataSourceProperty]
-        public string ColVerdict
-        {
-            get { return Texts.ColVerdict; }
-        }
-
-        [DataSourceProperty]
-        public bool ShowType
-        {
-            get { return _showType; }
-            set
-            {
-                if (_showType == value)
-                {
-                    return;
-                }
-
-                _showType = value;
-                OnPropertyChanged(nameof(ShowType));
-            }
+            get { return Texts.ColRate; }
         }
 
         [DataSourceProperty]
@@ -237,50 +298,34 @@ namespace Bannerlord.ReinforcementTracker
         }
 
         [DataSourceProperty]
-        public bool ShowShare
+        public bool ShowTimer
         {
-            get { return _showShare; }
+            get { return _showTimer; }
             set
             {
-                if (_showShare == value)
+                if (_showTimer == value)
                 {
                     return;
                 }
 
-                _showShare = value;
-                OnPropertyChanged(nameof(ShowShare));
+                _showTimer = value;
+                OnPropertyChanged(nameof(ShowTimer));
             }
         }
 
         [DataSourceProperty]
-        public bool ShowClan
+        public bool ShowRate
         {
-            get { return _showClan; }
+            get { return _showRate; }
             set
             {
-                if (_showClan == value)
+                if (_showRate == value)
                 {
                     return;
                 }
 
-                _showClan = value;
-                OnPropertyChanged(nameof(ShowClan));
-            }
-        }
-
-        [DataSourceProperty]
-        public bool ShowVerdict
-        {
-            get { return _showVerdict; }
-            set
-            {
-                if (_showVerdict == value)
-                {
-                    return;
-                }
-
-                _showVerdict = value;
-                OnPropertyChanged(nameof(ShowVerdict));
+                _showRate = value;
+                OnPropertyChanged(nameof(ShowRate));
             }
         }
     }

@@ -14,74 +14,99 @@
                    StackLayout.LayoutMethod="VerticalTopToBottom">
 
           <Children>
-            <!-- Title -->
-            <TextWidget WidthSizePolicy="StretchToParent"
-                        HeightSizePolicy="Fixed" SuggestedHeight="26"
-                        Text="@Title"
-                        Brush="AgentHUD.Interaction.Text"
-                        Brush.FontSize="20"
-                        Brush.FontColor="#FFE9C46A"
-                        MarginBottom="4" />
+            <!-- Title: friendly count in green, enemy count in red. -->
+            <ListPanel WidthSizePolicy="StretchToParent"
+                       HeightSizePolicy="Fixed" SuggestedHeight="26"
+                       StackLayout.LayoutMethod="HorizontalLeftToRight"
+                       MarginBottom="0">
+              <Children>
+                <TextWidget WidthSizePolicy="CoverChildren"
+                            HeightSizePolicy="CoverChildren"
+                            Text="@TitlePrefix"
+                            Brush="AgentHUD.Interaction.Text"
+                            Brush.FontSize="20"
+                            Brush.FontColor="#E9C46AFF" />
+                <TextWidget WidthSizePolicy="CoverChildren"
+                            HeightSizePolicy="CoverChildren"
+                            Text="@FriendlyCount"
+                            Brush="AgentHUD.Interaction.Text"
+                            Brush.FontSize="20"
+                            Brush.FontColor="#6FBF8BFF" />
+                <TextWidget WidthSizePolicy="CoverChildren"
+                            HeightSizePolicy="CoverChildren"
+                            Text="@TitleSeparator"
+                            Brush="AgentHUD.Interaction.Text"
+                            Brush.FontSize="20"
+                            Brush.FontColor="#E9C46AFF" />
+                <TextWidget WidthSizePolicy="CoverChildren"
+                            HeightSizePolicy="CoverChildren"
+                            Text="@EnemyCount"
+                            Brush="AgentHUD.Interaction.Text"
+                            Brush.FontSize="20"
+                            Brush.FontColor="#D96C6CFF" />
+                <TextWidget WidthSizePolicy="CoverChildren"
+                            HeightSizePolicy="CoverChildren"
+                            Text="@TitleSuffix"
+                            Brush="AgentHUD.Interaction.Text"
+                            Brush.FontSize="20"
+                            Brush.FontColor="#E9C46AFF" />
+              </Children>
+            </ListPanel>
 
             <!-- Header: dimmed so the fixed labels stay distinct from the
                  coloured row values below. -->
             <ListPanel WidthSizePolicy="StretchToParent"
                        HeightSizePolicy="Fixed" SuggestedHeight="18"
                        StackLayout.LayoutMethod="HorizontalLeftToRight"
-                       MarginBottom="2">
+                       MarginTop="4" MarginBottom="0">
               <Children>
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="34"
                             Text="@ColIndex" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF"
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66"
                             Brush.TextHorizontalAlignment="Right" />
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="40"
                             Text="@ColSide" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF" />
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66" />
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="80"
                             Text="@ColClan" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF" />
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66" />
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="160"
                             Text="@ColName" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF" />
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66" />
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="60"
                             Text="@ColType" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF"
-                            IsVisible="@ShowType" />
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66" />
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="42"
                             Text="@ColMembers" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF"
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66"
                             Brush.TextHorizontalAlignment="Right"
                             IsVisible="@ShowMembers" />
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="42"
                             Text="@ColDistance" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF"
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66"
                             Brush.TextHorizontalAlignment="Right"
                             IsVisible="@ShowDistance" />
                 <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="52"
                             Text="@ColTimer" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF"
-                            Brush.TextHorizontalAlignment="Right" />
-                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="46"
-                            Text="@ColShare" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF"
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66"
                             Brush.TextHorizontalAlignment="Right"
-                            IsVisible="@ShowShare" />
-                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="52"
-                            Text="@ColVerdict" Brush="AgentHUD.Interaction.Text"
-                            Brush.FontSize="13" Brush.FontColor="#66FFFFFF"
-                            IsVisible="@ShowVerdict" />
+                            IsVisible="@ShowTimer" />
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="72"
+                            Text="@ColRate" Brush="AgentHUD.Interaction.Text"
+                            Brush.FontSize="13" Brush.FontColor="#FFFFFF66"
+                            IsVisible="@ShowRate" />
               </Children>
             </ListPanel>
 
             <Widget WidthSizePolicy="StretchToParent"
                     HeightSizePolicy="Fixed" SuggestedHeight="1"
-                    Sprite="BlankWhiteSquare_9" Color="#33FFFFFF"
-                    MarginBottom="2" />
+                    Sprite="BlankWhiteSquare_9" Color="#FFFFFF33"
+                    MarginBottom="0" />
 
             <!-- Rows: one page at a time, paged with the two keys above. -->
             <ListPanel DataSource="{Rows}"
                        WidthSizePolicy="StretchToParent"
-                       HeightSizePolicy="Fixed" SuggestedHeight="360"
+                       HeightSizePolicy="Fixed" SuggestedHeight="400"
                        StackLayout.LayoutMethod="VerticalTopToBottom">
               <ItemTemplate>
                 <ReinforcementTrackerRow />
@@ -94,7 +119,7 @@
                         Text="@EmptyText"
                         Brush="AgentHUD.Interaction.Text"
                         Brush.FontSize="16"
-                        Brush.FontColor="#88FFFFFF"
+                        Brush.FontColor="#FFFFFF88"
                         IsVisible="@IsEmpty" />
 
             <!-- Footer: the key hint and the legend are separate lines so
@@ -104,20 +129,20 @@
                         Text="@Footer"
                         Brush="AgentHUD.Interaction.Text"
                         Brush.FontSize="12"
-                        Brush.FontColor="#88FFFFFF"
+                        Brush.FontColor="#FFFFFF88"
                         MarginTop="4" />
             <TextWidget WidthSizePolicy="StretchToParent"
                         HeightSizePolicy="Fixed" SuggestedHeight="18"
                         Text="@FooterLegend"
                         Brush="AgentHUD.Interaction.Text"
                         Brush.FontSize="12"
-                        Brush.FontColor="#66FFFFFF" />
+                        Brush.FontColor="#FFFFFF66" />
             <TextWidget WidthSizePolicy="StretchToParent"
                         HeightSizePolicy="Fixed" SuggestedHeight="16"
                         Text="@PageText"
                         Brush="AgentHUD.Interaction.Text"
                         Brush.FontSize="12"
-                        Brush.FontColor="#FFE9C46A" />
+                        Brush.FontColor="#E9C46AFF" />
           </Children>
         </ListPanel>
       </Children>

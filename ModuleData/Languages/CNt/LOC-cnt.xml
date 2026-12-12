@@ -6,6 +6,10 @@
   <strings>
     <string id="RT_Header" text="援軍追蹤" />
     <string id="RT_Title" text="援軍追蹤 ({COUNT})" />
+    <string id="RT_TitleWithMen" text="援軍追蹤 ({COUNT}) · {TROOPS} 人" />
+    <string id="RT_TitlePrefix" text="援軍追蹤 (" />
+    <string id="RT_TitleSeparator" text=" / " />
+    <string id="RT_TitleSuffix" text=")" />
     <string id="RT_NoCandidates" text="（無候選部隊）" />
     <string id="RT_More" text="（另有 {COUNT} 條）" />
     <string id="RT_CoreNotFound" text="未找到 RS_Core（Reinforcement System 是否已載入？）" />
@@ -21,7 +25,7 @@
     <string id="RT_ColDistance" text="距離" />
     <string id="RT_ColTimer" text="倒計時" />
     <string id="RT_ColShare" text="佔比" />
-    <string id="RT_ColVerdict" text="判定" />
+    <string id="RT_ColVerdict" text="通過率" />
     <string id="RT_ColState" text="狀態" />
     <string id="RT_StateCandidate" text="候選" />
     <string id="RT_StateCollected" text="待平衡" />
@@ -39,7 +43,52 @@
     <string id="RT_PartyBanditBoss" text="盜匪" />
     <string id="RT_PartyBandit" text="盜匪" />
     <string id="RT_PartyHero" text="英雄" />
-    <string id="RT_PartyGeneric" text="部隊" />
+    <string id="RT_PartyGeneric" text="其他" />
+    <string id="RT_ColRate" text="增援率" />
+    <string id="RT_GradeLarge" text="大" />
+    <string id="RT_GradeMedium" text="中" />
+    <string id="RT_GradeSmall" text="小" />
+    <string id="RT_GradeClose" text="近" />
+    <string id="RT_GradeNear" text="接近" />
+    <string id="RT_GradeFar" text="遠" />
+    <string id="RT_GradeSoon" text="即將" />
+    <string id="RT_GradeHigh" text="高" />
+    <string id="RT_GradeLow" text="低" />
+    <string id="RT_GradeVeryLow" text="極低" />
+    <string id="RT_SettingsGroupSides" text="陣營" />
+    <string id="RT_SettingsGroupTypes" text="類型" />
+    <string id="RT_SettingsMembersMode" text="人數顯示" />
+    <string id="RT_SettingsMembersModeHint" text="數值顯示具體人數，等級顯示大/中/小，隱藏則不顯示該欄。" />
+    <string id="RT_SettingsDistanceMode" text="距離顯示" />
+    <string id="RT_SettingsDistanceModeHint" text="數值顯示具體距離，等級按搜索半徑的三分之一/三分之二顯示近/中/遠，隱藏則不顯示該欄。" />
+    <string id="RT_SettingsTimerMode" text="倒計時顯示" />
+    <string id="RT_SettingsTimerModeHint" text="數值顯示具體時間，等級顯示即將/接近/較遠，隱藏則不顯示該欄。" />
+    <string id="RT_SettingsRateMode" text="增援率顯示" />
+    <string id="RT_SettingsRateModeHint" text="數值顯示百分比，等級顯示高/中/低/極低，隱藏則不顯示該欄。" />
+    <string id="RT_SettingsAllSides" text="全部陣營" />
+    <string id="RT_SettingsAllSidesHint" text="勾選後自動選中家族、友方、敵方。" />
+    <string id="RT_SettingsFamily" text="家族" />
+    <string id="RT_SettingsFamilyHint" text="顯示玩家家族的部隊。" />
+    <string id="RT_SettingsFriendly" text="友方" />
+    <string id="RT_SettingsFriendlyHint" text="顯示友方但不屬於玩家家族的部隊。" />
+    <string id="RT_SettingsEnemy" text="敵方" />
+    <string id="RT_SettingsEnemyHint" text="顯示敵方部隊。" />
+    <string id="RT_SettingsAllTypes" text="全部類型" />
+    <string id="RT_SettingsAllTypesHint" text="勾選後自動選中所有類型。" />
+    <string id="RT_SettingsLord" text="領主" />
+    <string id="RT_SettingsLordHint" text="顯示領主部隊。" />
+    <string id="RT_SettingsPatrol" text="巡邏隊" />
+    <string id="RT_SettingsPatrolHint" text="顯示巡邏隊。" />
+    <string id="RT_SettingsVillager" text="村民" />
+    <string id="RT_SettingsVillagerHint" text="顯示村民部隊。" />
+    <string id="RT_SettingsMilitia" text="民兵" />
+    <string id="RT_SettingsMilitiaHint" text="顯示民兵部隊。" />
+    <string id="RT_SettingsCaravan" text="商隊" />
+    <string id="RT_SettingsCaravanHint" text="顯示商隊。" />
+    <string id="RT_SettingsBandit" text="盜匪" />
+    <string id="RT_SettingsBanditHint" text="顯示強盜和匪首部隊。" />
+    <string id="RT_SettingsOther" text="其他" />
+    <string id="RT_SettingsOtherHint" text="顯示不屬於以上類型的部隊。" />
     <string id="RT_SettingsDisplayName" text="援軍追蹤" />
     <string id="RT_SettingsGroupColumns" text="顯示欄" />
     <string id="RT_SettingsShowType" text="顯示部隊類型" />
@@ -62,8 +111,8 @@
     <string id="RT_SideAttacker" text="進攻方" />
     <string id="RT_SideDefender" text="防守方" />
     <string id="RT_ToggleHint" text="{KEY}：關閉 · PgUp/PgDn 翻頁" />
-    <string id="RT_FooterLegend" text="家族=藍 · 友方=綠 · 敵方=紅 · 佔比越低越可能加入" />
-    <string id="RT_FooterLegendShare" text="家族=藍 · 友方=綠 · 敵方=紅 · 佔比不超過 {LIMIT}% 才可能加入" />
+    <string id="RT_FooterLegend" text="增援率=個人評分通過概率 · 佔比越低越可能加入" />
+    <string id="RT_FooterLegendShare" text="增援率=個人評分通過概率 · 佔比不超過 {LIMIT}% 才可能加入" />
     <string id="RT_KeyCategory" text="援軍追蹤" />
     <string id="RT_KeyName" text="顯示/隱藏援軍追蹤面板" />
     <string id="RT_KeyDesc" text="在戰鬥中顯示或隱藏援軍追蹤面板。" />
