@@ -13,35 +13,72 @@ lists queued reinforcement candidates in battle.
 |---|---|---|
 | Mount & Blade II: Bannerlord | yes | singleplayer only |
 | Bannerlord.Harmony | yes | the mod patches the options screen so its key category is listed |
+| Bannerlord.MBOptionScreen | yes | provides the settings page |
 | Reinforcement System | yes | the candidate list is read from `RS_Core` at runtime |
 
 ## Install
 
 1. Copy the `Bannerlord.ReinforcementTracker` folder into the game's
    `Modules` directory.
-2. Enable it in the launcher, after `Bannerlord.Harmony` and after
-   `Reinforcement System`.
+2. Enable it in the launcher **after** `Bannerlord.Harmony` and after
+   `Reinforcement System`. This order is required: the candidate list is
+   read from `Reinforcement System` at runtime, and the Simplified Chinese
+   overrides only win because RT is loaded after it.
 3. Start a battle.
 
 ## Usage
 
 The patch adds no reinforcements of its own. Once Reinforcement System has
-candidates queued, open the panel with the hotkey and it shows:
+candidates queued, open the panel with the hotkey. Candidates are listed as
+a table, nearest arrival first:
 
-- One row per candidate party: index, party name, side
-  (`Attacker` / `Defender`) and the remaining arrival timer as `mm:ss`
-- Up to 20 rows; anything beyond that is summarised as `(N more)`
-- The title carries the total number of candidates
-- The text is rebuilt every 0.5 seconds while the panel is open
+| Column | Meaning |
+|---|---|
+| `#` | row number |
+| `Side` | clan (blue), friendly (green) or enemy (red), seen from the player |
+| `Clan` | clan name |
+| `Party` | party name |
+| `Type` | lord, patrol, villager, militia, caravan or bandit; other kinds show as party |
+| `Men` | troops in the party |
+| `Dist` | map distance to your party |
+| `ETA` | time left before the party arrives |
+| `Share` | battle strength share the party's side would hold after it joins |
+| `Chance` | estimate of whether the party is likely to join |
+
+`Share` is taken from Reinforcement System's own join rule
+(`RS_Calculate_Join`): a side receives the parties that already passed the
+individual check only while its share of the battle strength stays at or
+below the system's limit, 40% in field battles and 35% in sieges. The value
+turns green while the party's side is under that limit and red when it is
+over. The real check is made for the whole side at once, so the per-party
+value is an indication rather than a guarantee.
+
+`Chance` is an estimate built from Reinforcement System's own score
+functions: balance, relation and trait scores, the two MCM bias values and
+the current side strength. It calls the same functions as RS, so a formula
+change in RS is picked up at runtime; the random 0-10% component cannot be
+known in advance and is replaced by its average. `very likely`, `likely`,
+`maybe` and `unlikely` only indicate how the party is likely to be judged
+when it arrives.
+
+The panel is a plain overlay layer and never takes the mouse, so the player
+keeps controlling the character and the camera. Page it with the two
+rebindable keys (default PageUp/PageDown); the footer shows the current
+keys and the page number.
 
 The panel is read-only. It never changes who joins a battle, the arrival
 delay or any other Reinforcement System setting.
 
-### Hotkey
+## Settings
 
-Default: `[` (`InputKey.OpenBraces`). The category `Reinforcement Tracker`
-appears in Options > Keybindings, so the key can be rebound in game, and
-the footer of the panel always shows the key that is currently bound.
+The columns after `Party` can be turned off in Options > Mod Options >
+Reinforcement Tracker.
+
+### Hotkeys
+
+Default: `[` (toggle), `PageUp` / `PageDown` (previous/next page). All three
+appear in Options > Keybindings under `Reinforcement Tracker` and can be
+rebound in game.
 
 ### If the panel cannot be drawn
 
@@ -83,6 +120,10 @@ dotnet build -c Release -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
 - `ModuleData\Languages\CNt` - Traditional Chinese
 - English text lives in `src\Texts.cs` as the fallback used when the active
   language has no matching entry
+- `ModuleData\Languages\CNs\LOC-rs-cns.xml` carries the Simplified Chinese text
+  of Reinforcement System (copied from RS V3.0.9), so the RS battle lines stay
+  translated when RS is deployed without its own `LOC-cns.xml`. RT loads after
+  RS, so these entries take precedence; re-check the file after updating RS.
 
 ## Compatibility notes
 
@@ -95,4 +136,4 @@ exception being thrown.
 
 - **Author**: yinlb (yinlb3@foxmail.com)
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-13

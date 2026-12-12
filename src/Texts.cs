@@ -55,6 +55,11 @@ namespace Bannerlord.ReinforcementTracker
             get { return T("{=RT_ColSide}Side"); }
         }
 
+        public static string ColClan
+        {
+            get { return T("{=RT_ColClan}Clan"); }
+        }
+
         public static string ColName
         {
             get { return T("{=RT_ColName}Party"); }
@@ -80,6 +85,16 @@ namespace Bannerlord.ReinforcementTracker
             get { return T("{=RT_ColTimer}ETA"); }
         }
 
+        public static string ColShare
+        {
+            get { return T("{=RT_ColShare}Share"); }
+        }
+
+        public static string ColVerdict
+        {
+            get { return T("{=RT_ColVerdict}Chance"); }
+        }
+
         public static string ColState
         {
             get { return T("{=RT_ColState}State"); }
@@ -92,12 +107,37 @@ namespace Bannerlord.ReinforcementTracker
 
         public static string StateCollected
         {
-            get { return T("{=RT_StateCollected}inbound"); }
+            get { return T("{=RT_StateCollected}waiting"); }
         }
 
         public static string StateQueued
         {
-            get { return T("{=RT_StateQueued}spawning"); }
+            get { return T("{=RT_StateQueued}joined"); }
+        }
+
+        public static string VerdictUnknown
+        {
+            get { return T("{=RT_VerdictUnknown}--"); }
+        }
+
+        public static string VerdictHigh
+        {
+            get { return T("{=RT_VerdictHigh}very likely"); }
+        }
+
+        public static string VerdictLikely
+        {
+            get { return T("{=RT_VerdictLikely}likely"); }
+        }
+
+        public static string VerdictMaybe
+        {
+            get { return T("{=RT_VerdictMaybe}maybe"); }
+        }
+
+        public static string VerdictUnlikely
+        {
+            get { return T("{=RT_VerdictUnlikely}unlikely"); }
         }
 
         public static string PartyCaravan
@@ -113,6 +153,11 @@ namespace Bannerlord.ReinforcementTracker
         public static string PartyMilitia
         {
             get { return T("{=RT_PartyMilitia}militia"); }
+        }
+
+        public static string PartyPatrol
+        {
+            get { return T("{=RT_PartyPatrol}patrol"); }
         }
 
         public static string PartyLord
@@ -192,6 +237,37 @@ namespace Bannerlord.ReinforcementTracker
             }
         }
 
+        public static string SettingsShowClan
+        {
+            get { return T("{=RT_SettingsShowClan}Show clan"); }
+        }
+
+        public static string SettingsShowClanHint
+        {
+            get
+            {
+                return T(
+                    "{=RT_SettingsShowClanHint}Show the clan the party " +
+                    "belongs to.");
+            }
+        }
+
+        public static string SettingsShowVerdict
+        {
+            get { return T("{=RT_SettingsShowVerdict}Show verdict"); }
+        }
+
+        public static string SettingsShowVerdictHint
+        {
+            get
+            {
+                return T(
+                    "{=RT_SettingsShowVerdictHint}Show an estimate of whether " +
+                    "the party is likely to join, calculated from " +
+                    "Reinforcement System's own score functions.");
+            }
+        }
+
         public static string SettingsShowState
         {
             get { return T("{=RT_SettingsShowState}Show state"); }
@@ -205,11 +281,56 @@ namespace Bannerlord.ReinforcementTracker
             }
         }
 
+        public static string SettingsShowShare
+        {
+            get { return T("{=RT_SettingsShowShare}Show strength share"); }
+        }
+
+        public static string SettingsShowShareHint
+        {
+            get
+            {
+                return T(
+                    "{=RT_SettingsShowShareHint}Show the share of the battle " +
+                    "strength the party's side would hold after it joins. A " +
+                    "side receives reinforcements only while that share stays " +
+                    "at or below the system's limit.");
+            }
+        }
+
         public static string Title(int count)
         {
             return new TextObject("{=RT_Title}Reinforcement Tracker ({COUNT})")
                 .SetTextVariable("COUNT", count)
                 .ToString();
+        }
+
+        public static string Page(int page, int count)
+        {
+            if (count <= 1)
+            {
+                return string.Empty;
+            }
+
+            return new TextObject("{=RT_Page}page {PAGE}/{COUNT}")
+                .SetTextVariable("PAGE", page)
+                .SetTextVariable("COUNT", count)
+                .ToString();
+        }
+
+        public static string SideFamily
+        {
+            get { return T("{=RT_SideFamily}clan"); }
+        }
+
+        public static string SideFriendly
+        {
+            get { return T("{=RT_SideFriendly}friendly"); }
+        }
+
+        public static string SideEnemy
+        {
+            get { return T("{=RT_SideEnemy}enemy"); }
         }
 
         public static string Side(object side)
@@ -230,8 +351,26 @@ namespace Bannerlord.ReinforcementTracker
 
         public static string ToggleHint(string key)
         {
-            return new TextObject("{=RT_ToggleHint}{KEY}: toggle")
+            return new TextObject(
+                    "{=RT_ToggleHint}{KEY}: close, PgUp/PgDn page")
                 .SetTextVariable("KEY", key)
+                .ToString();
+        }
+
+        public static string FooterLegend(float limit)
+        {
+            if (limit <= 0f)
+            {
+                return T(
+                    "{=RT_FooterLegend}Clan blue, friendly green, enemy red. " +
+                    "Lower share is more likely to join.");
+            }
+
+            int percent = (int)(limit * 100f + 0.5f);
+            return new TextObject(
+                    "{=RT_FooterLegendShare}Clan blue, friendly green, " +
+                    "enemy red. A side joins only at or below {LIMIT}%.")
+                .SetTextVariable("LIMIT", percent)
                 .ToString();
         }
 

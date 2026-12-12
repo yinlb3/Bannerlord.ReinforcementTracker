@@ -9,4 +9,16 @@
   <string
     id="str_key_description.ReinforcementTracker_500"
     text="{=RT_KeyDesc}Shows or hides the reinforcement tracker panel in a mission." />
+  <string
+    id="str_key_name.ReinforcementTracker_501"
+    text="{=RT_KeyPrevPage}Previous page" />
+  <string
+    id="str_key_description.ReinforcementTracker_501"
+    text="{=RT_KeyPrevPageDesc}Shows the previous page of the reinforcement tracker panel." />
+  <string
+    id="str_key_name.ReinforcementTracker_502"
+    text="{=RT_KeyNextPage}Next page" />
+  <string
+    id="str_key_description.ReinforcementTracker_502"
+    text="{=RT_KeyNextPageDesc}Shows the next page of the reinforcement tracker panel." />
 </strings>

@@ -13,12 +13,17 @@ namespace Bannerlord.ReinforcementTracker
         private string _members = string.Empty;
         private string _distance = string.Empty;
         private string _timer = string.Empty;
-        private string _state = string.Empty;
-        private string _stateColor = "#FFFFFFFF";
+        private string _share = string.Empty;
+        private string _shareColor = "#88FFFFFF";
+        private string _clan = string.Empty;
+        private string _verdict = string.Empty;
+        private string _verdictColor = "#FFFFFFFF";
         private bool _showType = true;
         private bool _showMembers = true;
         private bool _showDistance = true;
-        private bool _showState = true;
+        private bool _showShare = true;
+        private bool _showClan = true;
+        private bool _showVerdict = true;
 
         [DataSourceProperty]
         public string Index
@@ -149,34 +154,82 @@ namespace Bannerlord.ReinforcementTracker
         }
 
         [DataSourceProperty]
-        public string StateText
+        public string ShareText
         {
-            get { return _state; }
+            get { return _share; }
             set
             {
-                if (_state == value)
+                if (_share == value)
                 {
                     return;
                 }
 
-                _state = value;
-                OnPropertyChanged(nameof(StateText));
+                _share = value;
+                OnPropertyChanged(nameof(ShareText));
             }
         }
 
         [DataSourceProperty]
-        public string StateColor
+        public string ShareColor
         {
-            get { return _stateColor; }
+            get { return _shareColor; }
             set
             {
-                if (_stateColor == value)
+                if (_shareColor == value)
                 {
                     return;
                 }
 
-                _stateColor = value;
-                OnPropertyChanged(nameof(StateColor));
+                _shareColor = value;
+                OnPropertyChanged(nameof(ShareColor));
+            }
+        }
+
+        [DataSourceProperty]
+        public string ClanText
+        {
+            get { return _clan; }
+            set
+            {
+                if (_clan == value)
+                {
+                    return;
+                }
+
+                _clan = value;
+                OnPropertyChanged(nameof(ClanText));
+            }
+        }
+
+        [DataSourceProperty]
+        public string VerdictText
+        {
+            get { return _verdict; }
+            set
+            {
+                if (_verdict == value)
+                {
+                    return;
+                }
+
+                _verdict = value;
+                OnPropertyChanged(nameof(VerdictText));
+            }
+        }
+
+        [DataSourceProperty]
+        public string VerdictColor
+        {
+            get { return _verdictColor; }
+            set
+            {
+                if (_verdictColor == value)
+                {
+                    return;
+                }
+
+                _verdictColor = value;
+                OnPropertyChanged(nameof(VerdictColor));
             }
         }
 
@@ -229,18 +282,50 @@ namespace Bannerlord.ReinforcementTracker
         }
 
         [DataSourceProperty]
-        public bool ShowState
+        public bool ShowShare
         {
-            get { return _showState; }
+            get { return _showShare; }
             set
             {
-                if (_showState == value)
+                if (_showShare == value)
                 {
                     return;
                 }
 
-                _showState = value;
-                OnPropertyChanged(nameof(ShowState));
+                _showShare = value;
+                OnPropertyChanged(nameof(ShowShare));
+            }
+        }
+
+        [DataSourceProperty]
+        public bool ShowClan
+        {
+            get { return _showClan; }
+            set
+            {
+                if (_showClan == value)
+                {
+                    return;
+                }
+
+                _showClan = value;
+                OnPropertyChanged(nameof(ShowClan));
+            }
+        }
+
+        [DataSourceProperty]
+        public bool ShowVerdict
+        {
+            get { return _showVerdict; }
+            set
+            {
+                if (_showVerdict == value)
+                {
+                    return;
+                }
+
+                _showVerdict = value;
+                OnPropertyChanged(nameof(ShowVerdict));
             }
         }
     }

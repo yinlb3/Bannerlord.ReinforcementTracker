@@ -9,12 +9,16 @@ namespace Bannerlord.ReinforcementTracker
             new MBBindingList<TrackerRowVM>();
         private string _title = string.Empty;
         private string _footer = string.Empty;
+        private string _footerLegend = string.Empty;
+        private string _pageText = string.Empty;
         private bool _isVisible;
         private bool _isEmpty = true;
         private bool _showType = true;
         private bool _showMembers = true;
         private bool _showDistance = true;
-        private bool _showState = true;
+        private bool _showShare = true;
+        private bool _showClan = true;
+        private bool _showVerdict = true;
 
         [DataSourceProperty]
         public MBBindingList<TrackerRowVM> Rows
@@ -51,6 +55,38 @@ namespace Bannerlord.ReinforcementTracker
 
                 _footer = value;
                 OnPropertyChanged(nameof(Footer));
+            }
+        }
+
+        [DataSourceProperty]
+        public string FooterLegend
+        {
+            get { return _footerLegend; }
+            set
+            {
+                if (_footerLegend == value)
+                {
+                    return;
+                }
+
+                _footerLegend = value;
+                OnPropertyChanged(nameof(FooterLegend));
+            }
+        }
+
+        [DataSourceProperty]
+        public string PageText
+        {
+            get { return _pageText; }
+            set
+            {
+                if (_pageText == value)
+                {
+                    return;
+                }
+
+                _pageText = value;
+                OnPropertyChanged(nameof(PageText));
             }
         }
 
@@ -105,6 +141,12 @@ namespace Bannerlord.ReinforcementTracker
         }
 
         [DataSourceProperty]
+        public string ColClan
+        {
+            get { return Texts.ColClan; }
+        }
+
+        [DataSourceProperty]
         public string ColName
         {
             get { return Texts.ColName; }
@@ -135,9 +177,15 @@ namespace Bannerlord.ReinforcementTracker
         }
 
         [DataSourceProperty]
-        public string ColState
+        public string ColShare
         {
-            get { return Texts.ColState; }
+            get { return Texts.ColShare; }
+        }
+
+        [DataSourceProperty]
+        public string ColVerdict
+        {
+            get { return Texts.ColVerdict; }
         }
 
         [DataSourceProperty]
@@ -189,18 +237,50 @@ namespace Bannerlord.ReinforcementTracker
         }
 
         [DataSourceProperty]
-        public bool ShowState
+        public bool ShowShare
         {
-            get { return _showState; }
+            get { return _showShare; }
             set
             {
-                if (_showState == value)
+                if (_showShare == value)
                 {
                     return;
                 }
 
-                _showState = value;
-                OnPropertyChanged(nameof(ShowState));
+                _showShare = value;
+                OnPropertyChanged(nameof(ShowShare));
+            }
+        }
+
+        [DataSourceProperty]
+        public bool ShowClan
+        {
+            get { return _showClan; }
+            set
+            {
+                if (_showClan == value)
+                {
+                    return;
+                }
+
+                _showClan = value;
+                OnPropertyChanged(nameof(ShowClan));
+            }
+        }
+
+        [DataSourceProperty]
+        public bool ShowVerdict
+        {
+            get { return _showVerdict; }
+            set
+            {
+                if (_showVerdict == value)
+                {
+                    return;
+                }
+
+                _showVerdict = value;
+                OnPropertyChanged(nameof(ShowVerdict));
             }
         }
     }
