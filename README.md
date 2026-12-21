@@ -12,7 +12,6 @@ lists queued reinforcement candidates in battle.
 | Module | Required | Why |
 |---|---|---|
 | Mount & Blade II: Bannerlord | yes | singleplayer only |
-| Bannerlord.Harmony | yes | the mod patches the options screen so its key category is listed |
 | Bannerlord.MBOptionScreen | yes | provides the settings page |
 | Reinforcement System | yes | the candidate list is read from `RS_Core` at runtime |
 
@@ -20,9 +19,9 @@ lists queued reinforcement candidates in battle.
 
 1. Copy the `Bannerlord.ReinforcementTracker` folder into the game's
    `Modules` directory.
-2. Enable it in the launcher **after** `Bannerlord.Harmony` and after
-   `Reinforcement System`. This order is required: the candidate list is
-   read from `Reinforcement System` at runtime, and the Simplified Chinese
+2. Enable it in the launcher **after** `Reinforcement System`. This order is
+   required: the candidate list is read from `Reinforcement System` at
+   runtime, and the Simplified Chinese
    overrides only win because RT is loaded after it.
 3. Start a battle.
 
@@ -110,9 +109,8 @@ Requires only the .NET SDK: the game assemblies come from the
 `Bannerlord.ReferenceAssemblies.Core` and `Bannerlord.ReferenceAssemblies.Native`
 NuGet packages (version in `BannerlordReferenceVersion` in the csproj,
 compile-time only and not shipped with the module), the `net472` reference
-assemblies come from `Microsoft.NETFramework.ReferenceAssemblies`, and Harmony
-is pulled from NuGet (`Lib.Harmony`, compile-only), so a machine without the
-game installed can still build.
+assemblies come from `Microsoft.NETFramework.ReferenceAssemblies`, so a
+machine without the game installed can still build.
 
 ```
 dotnet build -c Release

@@ -12,15 +12,14 @@
 | 模块 | 是否必需 | 原因 |
 |---|---|---|
 | Mount & Blade II: Bannerlord | 必需 | 仅单人模式 |
-| Bannerlord.Harmony | 必需 | 补丁修改了选项界面，使其列出本模组的键位分类 |
 | Bannerlord.MBOptionScreen | 必需 | 提供设置界面 |
 | Reinforcement System | 必需 | 候选列表在运行时从 `RS_Core` 读取 |
 
 ## 安装
 
 1. 把 `Bannerlord.ReinforcementTracker` 文件夹复制到游戏的 `Modules` 目录。
-2. 在启动器中启用，并排在 `Bannerlord.Harmony` 与 `Reinforcement System` 之后。
-   这个顺序是必需的：候选列表在运行时从 `Reinforcement System` 读取，简体中文的
+2. 在启动器中启用，并排在 `Reinforcement System` 之后。这个顺序是必需的：
+   候选列表在运行时从 `Reinforcement System` 读取，简体中文的
    覆盖词条也靠 RT 后加载才能生效。
 3. 进入战斗。
 
@@ -92,8 +91,7 @@ Gauntlet prefab 加载失败时，按热键改为把同样的内容输出到信�
 只需要 .NET SDK：游戏程序集来自 NuGet 的 `Bannerlord.ReferenceAssemblies.Core` 与
 `Bannerlord.ReferenceAssemblies.Native`（版本见 csproj 的 `BannerlordReferenceVersion`，
 仅编译期引用，不随模块发布），`net472` 引用程序集由
-`Microsoft.NETFramework.ReferenceAssemblies` 提供，Harmony 从 NuGet 取
-（`Lib.Harmony`，仅编译期），所以没装游戏的机器也能构建。
+`Microsoft.NETFramework.ReferenceAssemblies` 提供，所以没装游戏的机器也能构建。
 
 ```
 dotnet build -c Release

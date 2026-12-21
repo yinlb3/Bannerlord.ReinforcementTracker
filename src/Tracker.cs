@@ -37,7 +37,7 @@ namespace Bannerlord.ReinforcementTracker
         private static float _retryTimer;
         private static float _refreshTimer;
         private static bool _keyWasDown;
-        private static GameKey _toggleKey;
+        private static HotKey _toggleKey;
         private static float _keyRetryTimer;
         private static bool _fieldMissingLogged;
         private static bool _scoreFailureLogged;
@@ -82,8 +82,8 @@ namespace Bannerlord.ReinforcementTracker
         private static int _page;
         private static bool _pageUpWasDown;
         private static bool _pageDownWasDown;
-        private static GameKey _prevPageKey;
-        private static GameKey _nextPageKey;
+        private static HotKey _prevPageKey;
+        private static HotKey _nextPageKey;
 
         private static Func<object, object> _timerGetter;
         private static FieldInfo _timerField;
@@ -180,7 +180,7 @@ namespace Bannerlord.ReinforcementTracker
             return Input.IsKeyDown(ToggleInputKey());
         }
 
-        private static GameKey ToggleKey()
+        private static HotKey ToggleKey()
         {
             if (_toggleKey != null)
             {
@@ -198,17 +198,8 @@ namespace Bannerlord.ReinforcementTracker
             {
                 GameKeyContext context = HotKeyManager.GetCategory(
                     TrackerGameKeyContext.CategoryId);
-                MBReadOnlyList<GameKey> keys = context.RegisteredGameKeys;
-                for (int i = 0; i < keys.Count; i++)
-                {
-                    GameKey key = keys[i];
-                    if (key != null &&
-                        key.StringId == TrackerGameKeyContext.ToggleKeyId)
-                    {
-                        _toggleKey = key;
-                        break;
-                    }
-                }
+                _toggleKey = context.GetHotKey(
+                    TrackerGameKeyContext.ToggleKeyId);
             }
             catch (Exception ex)
             {
@@ -220,10 +211,11 @@ namespace Bannerlord.ReinforcementTracker
 
         private static InputKey ToggleInputKey()
         {
-            GameKey key = ToggleKey();
-            if (key != null && key.KeyboardKey != null)
+            HotKey key = ToggleKey();
+            if (key != null && key.Keys != null && key.Keys.Count > 0 &&
+                key.Keys[0] != null)
             {
-                return key.KeyboardKey.InputKey;
+                return key.Keys[0].InputKey;
             }
 
             return TrackerGameKeyContext.DefaultKey;
@@ -2490,7 +2482,7 @@ namespace Bannerlord.ReinforcementTracker
 
         private static InputKey PageKey(
             string id,
-            ref GameKey cache,
+            ref HotKey cache,
             InputKey fallback)
         {
             if (cache == null)
@@ -2499,16 +2491,7 @@ namespace Bannerlord.ReinforcementTracker
                 {
                     GameKeyContext context = HotKeyManager.GetCategory(
                         TrackerGameKeyContext.CategoryId);
-                    MBReadOnlyList<GameKey> keys = context.RegisteredGameKeys;
-                    for (int i = 0; i < keys.Count; i++)
-                    {
-                        GameKey key = keys[i];
-                        if (key != null && key.StringId == id)
-                        {
-                            cache = key;
-                            break;
-                        }
-                    }
+                    cache = context.GetHotKey(id);
                 }
                 catch (Exception ex)
                 {
@@ -2516,9 +2499,10 @@ namespace Bannerlord.ReinforcementTracker
                 }
             }
 
-            if (cache != null && cache.KeyboardKey != null)
+            if (cache != null && cache.Keys != null && cache.Keys.Count > 0 &&
+                cache.Keys[0] != null)
             {
-                return cache.KeyboardKey.InputKey;
+                return cache.Keys[0].InputKey;
             }
 
             return fallback;

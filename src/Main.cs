@@ -22,7 +22,6 @@ namespace Bannerlord.ReinforcementTracker
             try
             {
                 HotKeyManager.RegisterContext(new TrackerGameKeyContext(), false);
-                KeybindPatch.Apply();
                 Log.Info("keybind category registered");
             }
             catch (Exception ex)

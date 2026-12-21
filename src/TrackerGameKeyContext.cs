@@ -17,36 +17,21 @@ namespace Bannerlord.ReinforcementTracker
         public const InputKey DefaultPrevKey = InputKey.PageUp;
         public const InputKey DefaultNextKey = InputKey.PageDown;
 
-        // Ids 500-502 sit above the vanilla range so the options screen never
-        // mistakes these keys for one of its own entries. The context sizes
-        // its internal slot array by gameKeysCount and indexes it with the
-        // key id, so the count has to cover the highest id.
-        private const int KeyId = 500;
-        private const int PrevPageKeyValue = 501;
-        private const int NextPageKeyValue = 502;
-
         public TrackerGameKeyContext()
-            : base(CategoryId, NextPageKeyValue + 1,
-                GameKeyContextType.Default)
+            : base(CategoryId, 0,
+                GameKeyContextType.AuxiliarySerializedAndShownInOptions)
         {
-            RegisterGameKey(
-                new GameKey(KeyId, ToggleKeyId, CategoryId, DefaultKey, CategoryId),
+            // The options screen lists auxiliary contexts' HotKeys directly
+            // (GameKeyGroups only renders keys whose category is on the
+            // GetGameKeyCategoriesList allowlist).
+            RegisterHotKey(
+                new HotKey(ToggleKeyId, CategoryId, DefaultKey),
                 true);
-            RegisterGameKey(
-                new GameKey(
-                    PrevPageKeyValue,
-                    PrevPageKeyId,
-                    CategoryId,
-                    DefaultPrevKey,
-                    CategoryId),
+            RegisterHotKey(
+                new HotKey(PrevPageKeyId, CategoryId, DefaultPrevKey),
                 true);
-            RegisterGameKey(
-                new GameKey(
-                    NextPageKeyValue,
-                    NextPageKeyId,
-                    CategoryId,
-                    DefaultNextKey,
-                    CategoryId),
+            RegisterHotKey(
+                new HotKey(NextPageKeyId, CategoryId, DefaultNextKey),
                 true);
         }
     }

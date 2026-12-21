@@ -7,7 +7,6 @@
   <ModuleType value="Community" />
   <DependedModules>
     <DependedModule Id="Native" />
-    <DependedModule Id="Bannerlord.Harmony" />
     <DependedModule Id="Bannerlord.MBOptionScreen" DependentVersion="v5.0.0" />
     <DependedModule Id="SandBoxCore" />
     <DependedModule Id="Sandbox" />

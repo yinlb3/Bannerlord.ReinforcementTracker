@@ -21,4 +21,25 @@
   <string
     id="str_key_description.ReinforcementTracker_502"
     text="{=RT_KeyNextPageDesc}Shows the next page of the reinforcement tracker panel." />
+  <string
+    id="str_hotkey_category_name.ReinforcementTracker"
+    text="{=RT_KeyCategory}Reinforcement Tracker" />
+  <string
+    id="str_hotkey_name.ReinforcementTracker_TogglePanel"
+    text="{=RT_KeyName}Expand/collapse tracker panel" />
+  <string
+    id="str_hotkey_description.ReinforcementTracker_TogglePanel"
+    text="{=RT_KeyDesc}Expands or collapses the reinforcement tracker panel in a mission." />
+  <string
+    id="str_hotkey_name.ReinforcementTracker_PrevPage"
+    text="{=RT_KeyPrevPage}Previous page" />
+  <string
+    id="str_hotkey_description.ReinforcementTracker_PrevPage"
+    text="{=RT_KeyPrevPageDesc}Shows the previous page of the reinforcement tracker panel." />
+  <string
+    id="str_hotkey_name.ReinforcementTracker_NextPage"
+    text="{=RT_KeyNextPage}Next page" />
+  <string
+    id="str_hotkey_description.ReinforcementTracker_NextPage"
+    text="{=RT_KeyNextPageDesc}Shows the next page of the reinforcement tracker panel." />
 </strings>
