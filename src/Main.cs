@@ -94,7 +94,7 @@ namespace Bannerlord.ReinforcementTracker
 
         public static void Error(Exception ex)
         {
-            if (_errorCount > 30)
+            if (_errorCount >= 30)
             {
                 return;
             }

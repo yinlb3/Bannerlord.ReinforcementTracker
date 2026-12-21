@@ -11,6 +11,9 @@ dist/
 # Local logs
 *.log
 
+# Local test notes and screenshots (not part of the repository)
+docs/local/
+
 # Office documents
 *.doc
 *.docx

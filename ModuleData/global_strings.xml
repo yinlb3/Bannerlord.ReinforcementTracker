@@ -5,10 +5,10 @@
     text="{=RT_KeyCategory}Reinforcement Tracker" />
   <string
     id="str_key_name.ReinforcementTracker_500"
-    text="{=RT_KeyName}Toggle tracker panel" />
+    text="{=RT_KeyName}Expand/collapse tracker panel" />
   <string
     id="str_key_description.ReinforcementTracker_500"
-    text="{=RT_KeyDesc}Shows or hides the reinforcement tracker panel in a mission." />
+    text="{=RT_KeyDesc}Expands or collapses the reinforcement tracker panel in a mission." />
   <string
     id="str_key_name.ReinforcementTracker_501"
     text="{=RT_KeyPrevPage}Previous page" />

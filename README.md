@@ -28,9 +28,13 @@ lists queued reinforcement candidates in battle.
 
 ## Usage
 
-The patch adds no reinforcements of its own. Once Reinforcement System has
-candidates queued, open the panel with the hotkey. Candidates are listed as
-a table, nearest arrival first:
+The patch adds no reinforcements of its own. In battles where Reinforcement
+System runs, the panel is shown automatically in compact view by default
+(`Show automatically`). Compact view lists only the candidates that would
+join; when there are none it falls back to the first rows. The hotkey
+switches between compact view and the full table (with `Show automatically`
+off, press it to show the compact view). The full table lists all current
+candidates, nearest arrival first:
 
 | Column | Meaning |
 |---|---|
@@ -54,27 +58,37 @@ says the built-in constants are used, so a degraded value is never mistaken
 for a live one.
 
 The panel is a plain overlay layer and never takes the mouse, so the player
-keeps controlling the character and the camera. Page it with the two
-rebindable keys (default PageUp/PageDown); paging wraps around at both ends,
-and the footer shows the current keys and the page number.
+keeps controlling the character and the camera. The full table shows 20 rows
+per page; page it with the two rebindable keys (default PageUp/PageDown).
+Paging wraps around at both ends, and the footer shows the current keys and
+the page number.
 
 The panel is read-only. It never changes who joins a battle, the arrival
 delay or any other Reinforcement System setting.
 
 ## Settings
 
-- `Men`, `Distance` and `Countdown` each have three modes: `Value`
-  (number), `Grade` (large/medium/small and similar), or `Hidden`.
+- **Columns**: `Men`, `Distance` and `Countdown` each have three modes:
+  `Value` (number), `Grade` (large/medium/small and similar), or `Hidden`.
 - `Show reinforcement state` toggles the state column; it never changes
   the simulation.
-- The `Sides` group filters rows: all, family, friendly, enemy.
+- `Compact rows` (1–20, default 5): rows shown in compact view.
+- `Show automatically` (default on): show compact view when a battle starts.
+- The **Sides** group filters rows: all, family, friendly, enemy.
   Selecting `All sides` selects the three below it.
-- The `Types` group filters rows: all, lords, patrols, villagers, militia,
+- The **Types** group filters rows: all, lords, patrols, villagers, militia,
   caravans, bandits, other. Selecting `All types` selects every type.
+- **Panel**: `Horizontal position` (`Left`/`Center`/`Right`, default `Right`),
+  `Vertical position` (`Top`/`Center`/`Bottom`, default `Top`),
+  `Horizontal offset` and `Vertical offset` (0–600, default 40), and
+  `Background opacity` (0–100, default 40).
+- **Advanced**: `Log level` — `Off` (default), `Brief` or `Full`. Brief writes
+  the first candidates of each battle; Full writes every candidate and its
+  scoring fields.
 
 ### Hotkeys
 
-Default: `[` (toggle), `PageUp` / `PageDown` (previous/next page). All three
+Default: `[` (expand/collapse), `PageUp` / `PageDown` (previous/next page). All three
 appear in Options > Keybindings under `Reinforcement Tracker` and can be
 rebound in game.
 
@@ -86,23 +100,22 @@ the prefab is retried in the next mission.
 
 ### Log
 
-`%USERPROFILE%\Documents\ReinforcementTracker.log` records timestamps, the
-bound `RS_Core` type, which timer member was resolved, and up to 30 errors
-per session.
+`%USERPROFILE%\Documents\Mount and Blade II Bannerlord\Configs\ModLogs\ReinforcementTracker_yyyyMMdd_HHmmss.log`
+is a new file per game start. It records timestamps, the bound `RS_Core` type,
+which timer member was resolved, and up to 30 errors per session.
 
 ## Building
 
-Requires only the .NET SDK: the `net472` reference assemblies come from the
-`Microsoft.NETFramework.ReferenceAssemblies` package and Harmony is pulled from
-NuGet (`Lib.Harmony`, compile-only), so a machine without the game installed
-can still build.
-
-The game install root is `GameFolder`, which falls back to the
-`BANNERLORD_GAME_DIR` environment variable and then to the default Steam path:
+Requires only the .NET SDK: the game assemblies come from the
+`Bannerlord.ReferenceAssemblies.Core` and `Bannerlord.ReferenceAssemblies.Native`
+NuGet packages (version in `BannerlordReferenceVersion` in the csproj,
+compile-time only and not shipped with the module), the `net472` reference
+assemblies come from `Microsoft.NETFramework.ReferenceAssemblies`, and Harmony
+is pulled from NuGet (`Lib.Harmony`, compile-only), so a machine without the
+game installed can still build.
 
 ```
 dotnet build -c Release
-dotnet build -c Release -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
 ```
 
 `dist\` is the module root: the build assembles `SubModule.xml` (its
@@ -110,14 +123,21 @@ dotnet build -c Release -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
 `GUI\Prefabs` and `ModuleData` into it.
 
 `-p:DeployToGame=true` also copies the assembled folder into
-`<GameFolder>\Modules`; override `DeployRoot` to test the copy elsewhere.
+`<GameFolder>\Modules`. `GameFolder` falls back to the `BANNERLORD_GAME_DIR`
+environment variable and then to the default Steam path; it only matters for
+the deploy. Override `GameFolder` or `DeployRoot` to point the copy elsewhere:
+
+```
+dotnet build -c Release -p:DeployToGame=true -p:GameFolder="D:\Games\Mount & Blade II Bannerlord"
+```
 
 ## Localisation
 
 - `ModuleData\Languages\CNs` - Simplified Chinese
 - `ModuleData\Languages\CNt` - Traditional Chinese
-- English text lives in `src\Texts.cs` as the fallback used when the active
-  language has no matching entry
+- No translations for other languages are shipped; English text lives in
+  `src\Texts.cs` as the fallback used when the active language has no
+  matching entry
 - `ModuleData\Languages\CNs\LOC-rs-cns.xml` carries the Simplified Chinese text
   of Reinforcement System (copied from RS V3.0.9), so the RS battle lines stay
   translated when RS is deployed without its own `LOC-cns.xml`. RT loads after
@@ -134,4 +154,4 @@ exception being thrown.
 
 - **Author**: yinlb (yinlb3@foxmail.com)
 
-Last Updated: 2026-12-13
+Last Updated: 2026-12-21

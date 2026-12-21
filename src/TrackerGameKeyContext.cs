@@ -27,7 +27,7 @@ namespace Bannerlord.ReinforcementTracker
 
         public TrackerGameKeyContext()
             : base(CategoryId, NextPageKeyValue + 1,
-                GameKeyContextType.AuxiliarySerializedAndShownInOptions)
+                GameKeyContextType.Default)
         {
             RegisterGameKey(
                 new GameKey(KeyId, ToggleKeyId, CategoryId, DefaultKey, CategoryId),

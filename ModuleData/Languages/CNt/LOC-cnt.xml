@@ -94,8 +94,8 @@
     <string id="RT_FooterLegend" text="增援状态=按 RS 规则判定 · 假定无阵亡，按到达顺序推演" />
     <string id="RT_FooterLegendShare" text="内置常量（RS 参数未读取）" />
     <string id="RT_KeyCategory" text="援軍追蹤" />
-    <string id="RT_KeyName" text="顯示/隱藏援軍追蹤面板" />
-    <string id="RT_KeyDesc" text="在戰鬥中顯示或隱藏援軍追蹤面板。" />
+    <string id="RT_KeyName" text="展開/收起援軍追蹤面板" />
+    <string id="RT_KeyDesc" text="在戰鬥中展開或收起援軍追蹤面板。" />
     <string id="RT_Page" text="第 {PAGE}/{COUNT} 頁" />
     <string id="RT_KeyPrevPage" text="上一頁" />
     <string id="RT_KeyPrevPageDesc" text="顯示援軍追蹤面板的上一頁。" />

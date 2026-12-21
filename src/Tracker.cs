@@ -1317,14 +1317,15 @@ namespace Bannerlord.ReinforcementTracker
                     ? strength / totalStrength
                     : 0f;
 
-                float attAfter = index == (int)BattleSideEnum.Attacker
-                    ? (attShare + part) / (1f + part)
-                    : attShare / (1f + part);
+                float attAfter = ScoreMath.AttackerShareAfter(
+                    attShare,
+                    part,
+                    index == (int)BattleSideEnum.Attacker);
 
-                float mapSum = mapShare[0] + mapShare[1];
-                float mapAfter = mapSum > 0f
-                    ? (mapShare[index] + part) / (mapSum + part)
-                    : 0.5f;
+                float mapAfter = ScoreMath.SideShareAfter(
+                    mapShare[index],
+                    mapShare[1 - index],
+                    part);
 
                 Decision d = new Decision();
                 d.RsShare = attShare;
@@ -1483,11 +1484,13 @@ namespace Bannerlord.ReinforcementTracker
             d.Relation = relation;
             d.Trait = trait;
 
-            float total = balance * balanceWeight +
-                relation * relationWeight +
-                RsConstants.RandomMean +
-                trait;
-            total = Clamp(total, 0f, 1f);
+            float total = ScoreMath.TotalScore(
+                balance,
+                balanceWeight,
+                relation,
+                relationWeight,
+                RsConstants.RandomMean,
+                trait);
 
             float count = howmany;
             int armyBonus = party.Army != null &&
@@ -1496,17 +1499,11 @@ namespace Bannerlord.ReinforcementTracker
                 : 0;
             count += armyBonus;
 
-            float healthyBonus = 0f;
-            if (healthy > 0)
-            {
-                int baseCapacity = Math.Max(100, capacity);
-                if (healthy > baseCapacity)
-                {
-                    healthyBonus = (healthy - baseCapacity) /
-                        (baseCapacity * RsConstants.HealthyCoefficient);
-                    count += healthyBonus;
-                }
-            }
+            float healthyBonus = ScoreMath.HealthyBonus(
+                healthy,
+                capacity,
+                RsConstants.HealthyCoefficient);
+            count += healthyBonus;
 
             if (!party.IsBandit)
             {
@@ -1519,9 +1516,8 @@ namespace Bannerlord.ReinforcementTracker
                              : RsConstants.PlayerBiasDebug)
                 : (enemySide ? RsConstants.EnemyBiasNormal
                              : RsConstants.PlayerBiasNormal);
-            int bias = chance - offset;
-            bias = Math.Max(0, Math.Min(100, bias));
-            float need = (100f + count - bias) / 100f;
+            int bias = ScoreMath.Bias(chance, offset);
+            float need = ScoreMath.Need(count, bias);
 
             d.Total = total;
             d.Need = need;
@@ -1767,21 +1763,6 @@ namespace Bannerlord.ReinforcementTracker
             }
 
             return false;
-        }
-
-        private static float Clamp(float value, float min, float max)
-        {
-            if (value < min)
-            {
-                return min;
-            }
-
-            if (value > max)
-            {
-                return max;
-            }
-
-            return value;
         }
 
         private enum SideKind
