@@ -1,9 +1,10 @@
 <Prefab>
   <Window>
-    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren"
+    <Widget Id="ReinforcementTrackerPanel"
+            WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren"
             SuggestedWidth="660"
-            HorizontalAlignment="Left" VerticalAlignment="Top"
-            MarginLeft="40" MarginTop="120"
+            HorizontalAlignment="Right" VerticalAlignment="Top"
+            MarginRight="40" MarginTop="120"
             Sprite="BlankWhiteSquare_9" Color="#000000CC"
             IsVisible="@IsVisible">
       <Children>
@@ -123,8 +124,7 @@
                         Brush.FontColor="#FFFFFF88"
                         IsVisible="@IsEmpty" />
 
-            <!-- Footer: the key hint and the legend are separate lines so
-                 the fixed help text does not look like a table column. -->
+            <!-- Footer: a single hint line. -->
             <TextWidget WidthSizePolicy="StretchToParent"
                         HeightSizePolicy="Fixed" SuggestedHeight="18"
                         Text="@Footer"
@@ -132,18 +132,6 @@
                         Brush.FontSize="12"
                         Brush.FontColor="#FFFFFF88"
                         MarginTop="4" />
-            <TextWidget WidthSizePolicy="StretchToParent"
-                        HeightSizePolicy="Fixed" SuggestedHeight="18"
-                        Text="@FooterLegend"
-                        Brush="AgentHUD.Interaction.Text"
-                        Brush.FontSize="12"
-                        Brush.FontColor="#FFFFFF66" />
-            <TextWidget WidthSizePolicy="StretchToParent"
-                        HeightSizePolicy="Fixed" SuggestedHeight="16"
-                        Text="@PageText"
-                        Brush="AgentHUD.Interaction.Text"
-                        Brush.FontSize="12"
-                        Brush.FontColor="#E9C46AFF" />
           </Children>
         </ListPanel>
       </Children>

@@ -1,4 +1,6 @@
 // Reinforcement Tracker - view model for the panel.
+using System;
+using MCM.Common;
 using TaleWorlds.Library;
 
 namespace Bannerlord.ReinforcementTracker

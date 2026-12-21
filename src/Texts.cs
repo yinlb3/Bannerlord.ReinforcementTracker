@@ -268,10 +268,18 @@ namespace Bannerlord.ReinforcementTracker
         public static string ToggleHint(string key, string prev, string next)
         {
             return new TextObject(
-                    "{=RT_ToggleHint}{KEY}: close, {PREV}/{NEXT} page")
+                    "{=RT_ToggleHint}{KEY}: expand/collapse, {PREV}/{NEXT} page")
                 .SetTextVariable("KEY", key)
                 .SetTextVariable("PREV", prev)
                 .SetTextVariable("NEXT", next)
+                .ToString();
+        }
+
+        public static string ExpandHint(string key)
+        {
+            return new TextObject(
+                    "{=RT_ExpandHint}compact view, press {KEY} to expand")
+                .SetTextVariable("KEY", key)
                 .ToString();
         }
 

@@ -4,11 +4,16 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using MCM.Common;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.CharacterDevelopment;
+using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
 using TaleWorlds.Engine.GauntletUI;
+using TaleWorlds.GauntletUI;
+using TaleWorlds.GauntletUI.BaseTypes;
 using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
@@ -36,6 +41,16 @@ namespace Bannerlord.ReinforcementTracker
         private static float _keyRetryTimer;
         private static bool _fieldMissingLogged;
         private static bool _scoreFailureLogged;
+
+        // Distinguishes "RS is not loaded" from "RS is loaded but this
+        // mission type does not run it" so the panel stays quiet in modes
+        // where Reinforcement System never installs RS_Core.
+        private static CoreStatus _coreStatus = CoreStatus.Missing;
+        private static bool _coreBroken;
+        private static Mission _mission;
+
+        // One-shot diagnostics for the parties of each battle.
+        private static bool _diagDone;
 
         private static FieldInfo _battleField;
         private static MethodInfo _scoreStrengthMethod;
@@ -78,6 +93,9 @@ namespace Bannerlord.ReinforcementTracker
         // once a second is enough and keeps large battles smooth.
         private static float _strengthTimer;
 
+        // False shows the compact list, true shows the full paged table.
+        private static bool _expanded;
+
         public static void Tick(float dt)
         {
             Mission mission = Mission.Current;
@@ -98,10 +116,32 @@ namespace Bannerlord.ReinforcementTracker
                 screen = null;
             }
 
-            if (!object.ReferenceEquals(screen, _screen))
+            if (!object.ReferenceEquals(mission, _mission) ||
+                !object.ReferenceEquals(screen, _screen))
             {
                 Teardown();
+                _mission = mission;
                 _screen = screen;
+            }
+
+            // The compact panel appears on its own in a battle; the toggle
+            // key only flips between the compact list and the full table.
+            if (_vm == null && _screen != null && !_panelUnavailable)
+            {
+                TrackerSettings auto = TrackerSettings.Current;
+                if (auto.AutoShow)
+                {
+                    CreatePanel();
+                    if (_vm != null)
+                    {
+                        _expanded = false;
+                        _page = 0;
+                        _refreshTimer = 0f;
+                        // Refresh decides visibility: the panel stays hidden
+                        // in missions where Reinforcement System does not run.
+                        Refresh(mission, 0f);
+                    }
+                }
             }
 
             // A failed key lookup is retried on a timer instead of being
@@ -208,15 +248,13 @@ namespace Bannerlord.ReinforcementTracker
                 return;
             }
 
-            bool visible = !_vm.IsVisible;
-            _vm.IsVisible = visible;
-
-            if (visible)
-            {
-                _page = 0;
-                _refreshTimer = 0f;
-                Refresh(mission, 0f);
-            }
+            // The first press shows the compact list; later presses flip
+            // between compact and expanded.
+            _expanded = _vm.IsVisible && !_expanded;
+            _vm.IsVisible = true;
+            _page = 0;
+            _refreshTimer = 0f;
+            Refresh(mission, 0f);
         }
 
         private static void CreatePanel()
@@ -252,7 +290,20 @@ namespace Bannerlord.ReinforcementTracker
         {
             List<RowInfo> rows;
             string error;
-            BuildRows(mission, dt, out rows, out error);
+
+            bool inactive;
+            BuildRows(mission, dt, out rows, out error, out inactive);
+
+            // RS is loaded but this mission type has no RS_Core (naval,
+            // sally-out, custom battle, arena, conversations): stay quiet
+            // instead of claiming it was not recognised.
+            if (inactive)
+            {
+                _vm.IsVisible = false;
+                return;
+            }
+
+            _vm.IsVisible = true;
 
             if (error != null)
             {
@@ -270,7 +321,33 @@ namespace Bannerlord.ReinforcementTracker
                 return;
             }
 
-            int pageCount = (rows.Count + PageSize - 1) / PageSize;
+            TrackerSettings settings = TrackerSettings.Current;
+            bool compact = !_expanded;
+
+            // Compact mode only shows parties that would join; when none do,
+            // it falls back to the first rows so the panel is not blank.
+            List<RowInfo> visible = rows;
+            if (compact)
+            {
+                List<RowInfo> joining = new List<RowInfo>();
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (rows[i].State == ReinforceState.Yes)
+                    {
+                        joining.Add(rows[i]);
+                    }
+                }
+
+                if (joining.Count > 0)
+                {
+                    visible = joining;
+                }
+            }
+
+            int pageSize = compact
+                ? Math.Max(1, settings.CompactRows)
+                : PageSize;
+            int pageCount = (visible.Count + pageSize - 1) / pageSize;
             if (pageCount < 1)
             {
                 pageCount = 1;
@@ -286,11 +363,11 @@ namespace Bannerlord.ReinforcementTracker
                 _page = 0;
             }
 
-            int start = _page * PageSize;
-            int count = rows.Count - start;
-            if (count > PageSize)
+            int start = _page * pageSize;
+            int count = visible.Count - start;
+            if (count > pageSize)
             {
-                count = PageSize;
+                count = pageSize;
             }
 
             if (count < 0)
@@ -324,16 +401,32 @@ namespace Bannerlord.ReinforcementTracker
                 KeyText(NextPageKey()));
             _vm.FooterLegend = Texts.FooterLegend(RsConstants.Extracted);
             _vm.Degraded = !RsConstants.Extracted;
-            _vm.PageText = Texts.Page(_page + 1, pageCount);
-            _vm.IsEmpty = rows.Count == 0;
+            _vm.PageText = compact
+                ? Texts.ExpandHint(ToggleDisplay())
+                : Texts.Page(_page + 1, pageCount);
+            _vm.IsEmpty = visible.Count == 0;
 
-            TrackerSettings settings = TrackerSettings.Current;
             _vm.ShowMembers = !TrackerSettings.IsHidden(settings.MembersMode);
             _vm.ShowDistance = !TrackerSettings.IsHidden(settings.DistanceMode);
             _vm.ShowTimer = !TrackerSettings.IsHidden(settings.TimerMode);
             _vm.ShowRate = settings.ShowState;
+            ApplyPanelLayout();
 
-            SyncRows(rows.GetRange(start, count), start);
+            SyncRows(visible.GetRange(start, count), start);
+
+            Log.Level = LogLevelValue(settings);
+            if (Log.Level > 0 && !_diagDone && rows.Count > 0)
+            {
+                _diagDone = true;
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    string line = FormatDiag(rows[i], Log.Level);
+                    if (line != null)
+                    {
+                        Log.Info(line);
+                    }
+                }
+            }
         }
 
         private enum ReinforceState
@@ -343,8 +436,39 @@ namespace Bannerlord.ReinforcementTracker
             No
         }
 
+        private sealed class Decision
+        {
+            public ReinforceState State;
+            public bool Gate = true;
+            public bool Score;
+            public bool Exempt;
+            public float ExemptNeeded;
+            public float Balance;
+            public float Relation;
+            public float Trait;
+            public float Total;
+            public float Need;
+            public float Count;
+            public int Howmany;
+            public int ArmyBonus;
+            public float HealthyBonus;
+            public float Penalty;
+            public int Chance;
+            public int Offset;
+            public int Bias;
+            public float WeightBalance;
+            public float WeightRelation;
+            public bool Debug;
+            public float RsShare;
+            public float SimShare;
+            public bool First;
+            public float Strength;
+            public float Part;
+        }
+
         private sealed class RowInfo
         {
+            public Decision Diag;
             public MobileParty Party;
             public float SortKey;
             public string Name;
@@ -372,14 +496,26 @@ namespace Bannerlord.ReinforcementTracker
             Mission mission,
             float dt,
             out List<RowInfo> rows,
-            out string error)
+            out string error,
+            out bool inactive)
         {
             rows = new List<RowInfo>();
             error = null;
 
-            if (!EnsureCore(mission, dt))
+            inactive = false;
+
+            CoreStatus status = EnsureCore(mission, dt);
+            if (status == CoreStatus.Inactive)
             {
-                error = Texts.CoreNotFound;
+                inactive = true;
+                return;
+            }
+
+            if (status != CoreStatus.Found)
+            {
+                error = status == CoreStatus.Broken
+                    ? Texts.ReadFailed
+                    : Texts.CoreNotFound;
                 return;
             }
 
@@ -506,6 +642,116 @@ namespace Bannerlord.ReinforcementTracker
             Simulate(rows, battle);
         }
 
+        // Gauntlet cannot convert a bound string to its alignment enums, so
+        // the position and opacity are applied on the movie's root widget.
+        private static void ApplyPanelLayout()
+        {
+            if (_layer == null)
+            {
+                return;
+            }
+
+            try
+            {
+                UIContext context = _layer.UIContext;
+                if (context == null || context.Root == null)
+                {
+                    return;
+                }
+
+                Widget root = FindWidget(
+                    context.Root, "ReinforcementTrackerPanel");
+                if (root == null)
+                {
+                    return;
+                }
+                TrackerSettings settings = TrackerSettings.Current;
+                string horizontal = settings.PanelHorizontal != null
+                    ? settings.PanelHorizontal.SelectedValue
+                    : "Right";
+                string vertical = settings.PanelVertical != null
+                    ? settings.PanelVertical.SelectedValue
+                    : "Top";
+                int x = Math.Max(0, settings.PanelOffsetX);
+                int y = Math.Max(0, settings.PanelOffsetY);
+
+                root.HorizontalAlignment = ToHorizontal(horizontal);
+                root.VerticalAlignment = ToVertical(vertical);
+                root.MarginLeft = horizontal == "Left" ? x : 0f;
+                root.MarginRight = horizontal == "Right" ? x : 0f;
+                root.MarginTop = vertical == "Top" ? y : 0f;
+                root.MarginBottom = vertical == "Bottom" ? y : 0f;
+                root.Color = new Color(
+                    0f, 0f, 0f, Opacity(settings.PanelOpacityPercent));
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
+        }
+
+        private static Widget FindWidget(Widget parent, string id)
+        {
+            if (parent == null)
+            {
+                return null;
+            }
+
+            if (parent.Id == id)
+            {
+                return parent;
+            }
+
+            List<Widget> children = parent.Children;
+            if (children == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < children.Count; i++)
+            {
+                Widget found = FindWidget(children[i], id);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        private static HorizontalAlignment ToHorizontal(string value)
+        {
+            switch (value)
+            {
+                case "Left":
+                    return HorizontalAlignment.Left;
+                case "Center":
+                    return HorizontalAlignment.Center;
+                default:
+                    return HorizontalAlignment.Right;
+            }
+        }
+
+        private static VerticalAlignment ToVertical(string value)
+        {
+            switch (value)
+            {
+                case "Bottom":
+                    return VerticalAlignment.Bottom;
+                case "Center":
+                    return VerticalAlignment.Center;
+                default:
+                    return VerticalAlignment.Top;
+            }
+        }
+
+        private static float Opacity(int percent)
+        {
+            int value = Math.Max(0, Math.Min(100, percent));
+            return value / 100f;
+        }
+
         private static void SyncRows(
             List<RowInfo> rows,
             int start)
@@ -584,6 +830,131 @@ namespace Bannerlord.ReinforcementTracker
                     return Texts.StateNo;
                 default:
                     return "--";
+            }
+        }
+
+        private static int LogLevelValue(TrackerSettings settings)
+        {
+            if (settings.LogLevel == null)
+            {
+                return 0;
+            }
+
+            switch (settings.LogLevel.SelectedValue)
+            {
+                case "Brief":
+                    return 1;
+                case "Full":
+                    return 2;
+                default:
+                    return 0;
+            }
+        }
+
+        private static string FormatDiag(RowInfo row, int level)
+        {
+            Decision d = row.Diag;
+            if (d == null)
+            {
+                return null;
+            }
+
+            string text = "diag " + row.Name +
+                " side=" + row.SideEnum +
+                " timer=" + row.Timer +
+                " rsShare=" + F(d.RsShare) +
+                " simShare=" + F(d.SimShare) +
+                " first=" + d.First +
+                " gate=" + (d.Gate ? "Yes" : "No") +
+                " strength=" + F(d.Strength) +
+                " part=" + F(d.Part) +
+                " balance=" + F(d.Balance) +
+                " relation=" + F(d.Relation) +
+                " trait=" + F(d.Trait) +
+                " w=" + F(d.WeightBalance) + "/" + F(d.WeightRelation) +
+                " debug=" + d.Debug +
+                " total=" + F(d.Total) +
+                " howmany=" + d.Howmany +
+                " army=" + d.ArmyBonus +
+                " healthyBonus=" + F(d.HealthyBonus) +
+                " penalty=" + F(d.Penalty) +
+                " count=" + F(d.Count) +
+                " chance=" + d.Chance +
+                " offset=" + d.Offset +
+                " bias=" + d.Bias +
+                " need=" + F(d.Need) +
+                " score=" + (d.Score ? "Yes" : "No") +
+                " exempt=" + (d.Exempt ? "Yes" : "No") +
+                " exemptNeed=" + F(d.ExemptNeeded) +
+                " state=" + d.State;
+
+            if (level >= 2)
+            {
+                text += " type=" + row.Type +
+                    " distance=" + row.Distance +
+                    " armyLeader=" + (row.Party.Army != null &&
+                        row.Party.Army.LeaderParty == row.Party) +
+                    " relationRaw=" + RelationRaw(row.Party) +
+                    " traits=" + Traits(row.Party);
+            }
+
+            return text;
+        }
+
+        private static string F(float value)
+        {
+            return value.ToString("0.000");
+        }
+
+        private static string RelationRaw(MobileParty party)
+        {
+            try
+            {
+                Hero leader = party != null ? party.LeaderHero : null;
+                MapEvent battle = PlayerEncounter.EncounteredBattle;
+                if (leader == null || battle == null)
+                {
+                    return "-";
+                }
+
+                PartyBase own = battle.GetLeaderParty(battle.PlayerSide);
+                PartyBase other = battle.GetLeaderParty(
+                    battle.PlayerSide == BattleSideEnum.Attacker
+                        ? BattleSideEnum.Defender
+                        : BattleSideEnum.Attacker);
+                int toOwn = own != null && own.LeaderHero != null
+                    ? leader.GetRelation(own.LeaderHero)
+                    : 0;
+                int toOther = other != null && other.LeaderHero != null
+                    ? leader.GetRelation(other.LeaderHero)
+                    : 0;
+                return toOwn + "/" + toOther;
+            }
+            catch
+            {
+                return "-";
+            }
+        }
+
+        private static string Traits(MobileParty party)
+        {
+            try
+            {
+                Hero hero = party != null ? party.LeaderHero : null;
+                if (hero == null)
+                {
+                    return "-";
+                }
+
+                return hero.GetTraitLevel(DefaultTraits.Valor) + "/" +
+                    hero.GetTraitLevel(DefaultTraits.Mercy) + "/" +
+                    hero.GetTraitLevel(DefaultTraits.Generosity) + "/" +
+                    hero.GetTraitLevel(DefaultTraits.Calculating) + "/" +
+                    hero.GetTraitLevel(DefaultTraits.Honor);
+            }
+            catch
+            {
+                return "-";
             }
         }
 
@@ -910,10 +1281,23 @@ namespace Bannerlord.ReinforcementTracker
                 totalStrength = strengths[0] + strengths[1];
             }
 
-            float defenderShare = DefenderShare();
-            float[] share = new float[2];
-            share[1] = defenderShare;
-            share[0] = 1f - defenderShare;
+            // PowerBalanceInMission returns the attacker share; the scoring
+            // table and the gate use different sources, so both are tracked.
+            float attShare = AttackerShare();
+            float[] mapShare = new float[2];
+            if (strengths != null && strengths.Length >= 2 &&
+                totalStrength > 0f)
+            {
+                mapShare[(int)BattleSideEnum.Defender] =
+                    strengths[(int)BattleSideEnum.Defender] / totalStrength;
+                mapShare[(int)BattleSideEnum.Attacker] =
+                    strengths[(int)BattleSideEnum.Attacker] / totalStrength;
+            }
+            else
+            {
+                mapShare[0] = 0.5f;
+                mapShare[1] = 0.5f;
+            }
 
             short[] howmany = ReadHowmany();
             int[] count = new int[2];
@@ -927,28 +1311,41 @@ namespace Bannerlord.ReinforcementTracker
             for (int i = 0; i < rows.Count; i++)
             {
                 RowInfo row = rows[i];
-                int index = row.SideEnum == BattleSideEnum.Defender ? 1 : 0;
+                int index = (int)row.SideEnum;
                 float strength = PartyStrength(row.Party, row.SideEnum);
                 float part = totalStrength > 0f
                     ? strength / totalStrength
                     : 0f;
 
-                float sum = share[0] + share[1];
-                float after = sum > 0f
-                    ? (share[index] + part) / (sum + part)
+                float attAfter = index == (int)BattleSideEnum.Attacker
+                    ? (attShare + part) / (1f + part)
+                    : attShare / (1f + part);
+
+                float mapSum = mapShare[0] + mapShare[1];
+                float mapAfter = mapSum > 0f
+                    ? (mapShare[index] + part) / (mapSum + part)
                     : 0.5f;
-                float defenderAfter = index == 1 ? after : 1f - after;
+
+                Decision d = new Decision();
+                d.RsShare = attShare;
+                d.SimShare = mapAfter;
+                d.First = first[index];
+                d.Strength = strength;
+                d.Part = part;
 
                 ReinforceState state = Decide(
                     row.Party,
                     row.SideEnum,
                     battle,
-                    defenderAfter,
+                    attAfter,
+                    mapAfter,
                     count[index],
                     healthy,
                     capacity,
-                    first[index]);
+                    first[index],
+                    d);
 
+                row.Diag = d;
                 row.State = state;
                 row.StateColor = state == ReinforceState.Yes
                     ? "#27AE60FF"
@@ -957,7 +1354,8 @@ namespace Bannerlord.ReinforcementTracker
                         : "#9AA0A6FF";
                 if (state == ReinforceState.Yes)
                 {
-                    share[index] += part;
+                    attShare = attAfter;
+                    mapShare[index] += part;
                     count[index]++;
                     first[index] = false;
                 }
@@ -972,15 +1370,18 @@ namespace Bannerlord.ReinforcementTracker
             MobileParty party,
             BattleSideEnum side,
             MapEvent battle,
-            float defenderAfter,
+            float attAfter,
+            float mapSideAfter,
             int howmany,
             int healthy,
             int capacity,
-            bool first)
+            bool first,
+            Decision d)
         {
+            d.State = ReinforceState.Unknown;
             if (party == null || battle == null)
             {
-                return ReinforceState.Unknown;
+                return d.State;
             }
 
             if (_isBalanceAllowedMethod != null && _core != null)
@@ -991,16 +1392,18 @@ namespace Bannerlord.ReinforcementTracker
                     allowed = Convert.ToBoolean(
                         _isBalanceAllowedMethod.Invoke(
                             _core,
-                            new object[] { side, defenderAfter, first }));
+                            new object[] { side, attAfter, first }));
                 }
                 catch
                 {
-                    return ReinforceState.Unknown;
+                    return d.State;
                 }
 
+                d.Gate = allowed;
                 if (!allowed)
                 {
-                    return ReinforceState.No;
+                    d.State = ReinforceState.No;
+                    return d.State;
                 }
             }
 
@@ -1008,14 +1411,16 @@ namespace Bannerlord.ReinforcementTracker
                 _relationScoreMethod == null ||
                 _traitScoreMethod == null)
             {
-                return ReinforceState.Unknown;
+                return d.State;
             }
 
             bool enemySide = side != battle.PlayerSide;
+            int team = enemySide ? 1 : 0;
             BattleSideEnum playerSide = battle.PlayerSide;
             BattleSideEnum otherSide = playerSide == BattleSideEnum.Attacker
                 ? BattleSideEnum.Defender
                 : BattleSideEnum.Attacker;
+            BattleSideEnum targetSide = enemySide ? otherSide : playerSide;
             bool debug = DebugMode();
             float balanceWeight = debug
                 ? RsConstants.BalanceWeightDebug
@@ -1030,9 +1435,7 @@ namespace Bannerlord.ReinforcementTracker
             float penalty;
             try
             {
-                balance = side == BattleSideEnum.Attacker
-                    ? 1f - defenderAfter
-                    : defenderAfter;
+                balance = mapSideAfter;
                 if (balance > RsConstants.BalanceCap)
                 {
                     balance = RsConstants.BalanceCap;
@@ -1044,7 +1447,7 @@ namespace Bannerlord.ReinforcementTracker
                         new object[]
                         {
                             party,
-                            (short)(enemySide ? 1 : 0),
+                            (short)team,
                             playerSide,
                             otherSide
                         }));
@@ -1054,7 +1457,7 @@ namespace Bannerlord.ReinforcementTracker
                         new object[]
                         {
                             party,
-                            (short)(enemySide ? 1 : 0),
+                            (short)team,
                             balance,
                             relation,
                             balanceWeight,
@@ -1062,7 +1465,7 @@ namespace Bannerlord.ReinforcementTracker
                         }));
                 penalty = _powerPenaltyMethod != null
                     ? Convert.ToSingle(_powerPenaltyMethod.Invoke(
-                        null, new object[] { party, side }))
+                        null, new object[] { party, targetSide }))
                     : 0f;
             }
             catch (Exception ex)
@@ -1073,8 +1476,12 @@ namespace Bannerlord.ReinforcementTracker
                     Log.Error(ex);
                 }
 
-                return ReinforceState.Unknown;
+                return d.State;
             }
+
+            d.Balance = balance;
+            d.Relation = relation;
+            d.Trait = trait;
 
             float total = balance * balanceWeight +
                 relation * relationWeight +
@@ -1083,18 +1490,21 @@ namespace Bannerlord.ReinforcementTracker
             total = Clamp(total, 0f, 1f);
 
             float count = howmany;
-            if (party.Army != null && party.Army.LeaderParty == party)
-            {
-                count += RsConstants.ArmyBonus;
-            }
+            int armyBonus = party.Army != null &&
+                party.Army.LeaderParty == party
+                ? RsConstants.ArmyBonus
+                : 0;
+            count += armyBonus;
 
+            float healthyBonus = 0f;
             if (healthy > 0)
             {
                 int baseCapacity = Math.Max(100, capacity);
                 if (healthy > baseCapacity)
                 {
-                    count += (healthy - baseCapacity) /
+                    healthyBonus = (healthy - baseCapacity) /
                         (baseCapacity * RsConstants.HealthyCoefficient);
+                    count += healthyBonus;
                 }
             }
 
@@ -1103,31 +1513,49 @@ namespace Bannerlord.ReinforcementTracker
                 count += penalty;
             }
 
-            int bias = Chance(enemySide);
-            bias -= debug
+            int chance = Chance(enemySide);
+            int offset = debug
                 ? (enemySide ? RsConstants.EnemyBiasDebug
                              : RsConstants.PlayerBiasDebug)
                 : (enemySide ? RsConstants.EnemyBiasNormal
                              : RsConstants.PlayerBiasNormal);
+            int bias = chance - offset;
             bias = Math.Max(0, Math.Min(100, bias));
             float need = (100f + count - bias) / 100f;
 
-            if (total > need)
+            d.Total = total;
+            d.Need = need;
+            d.Count = count;
+            d.Howmany = howmany;
+            d.ArmyBonus = armyBonus;
+            d.HealthyBonus = healthyBonus;
+            d.Penalty = penalty;
+            d.Chance = chance;
+            d.Offset = offset;
+            d.Bias = bias;
+            d.WeightBalance = balanceWeight;
+            d.WeightRelation = relationWeight;
+            d.Debug = debug;
+
+            d.Score = total > need;
+            if (d.Score)
             {
-                return ReinforceState.Yes;
+                d.State = ReinforceState.Yes;
+                return d.State;
             }
 
             float relationNeeded = IsField()
                 ? RsConstants.ExemptThreshold
-                : side == BattleSideEnum.Defender
+                : targetSide == BattleSideEnum.Defender
                     ? RsConstants.ExemptThreshold
-                    : SameFaction(party, battle, side)
+                    : SameFaction(party, battle, targetSide)
                         ? RsConstants.SameFactionExempt
                         : RsConstants.ExemptThreshold;
 
-            return relation >= relationNeeded
-                ? ReinforceState.Yes
-                : ReinforceState.No;
+            d.ExemptNeeded = relationNeeded;
+            d.Exempt = relation >= relationNeeded;
+            d.State = d.Exempt ? ReinforceState.Yes : ReinforceState.No;
+            return d.State;
         }
 
         private static int TroopCapacity()
@@ -1147,7 +1575,7 @@ namespace Bannerlord.ReinforcementTracker
             return 100;
         }
 
-        private static float DefenderShare()
+        private static float AttackerShare()
         {
             if (_balanceBeforeMethod != null)
             {
@@ -1552,6 +1980,11 @@ namespace Bannerlord.ReinforcementTracker
             try
             {
                 string text = BuildText(mission, 0f);
+                if (text == null)
+                {
+                    return;
+                }
+
                 string flat = text.Replace("\n", " | ");
                 Log.Info("report: " + flat);
                 InformationManager.DisplayMessage(
@@ -1565,9 +1998,17 @@ namespace Bannerlord.ReinforcementTracker
 
         private static string BuildText(Mission mission, float dt)
         {
-            if (!EnsureCore(mission, dt))
+            CoreStatus status = EnsureCore(mission, dt);
+            if (status == CoreStatus.Inactive)
             {
-                return Texts.Header + "\n" + Texts.CoreNotFound;
+                return null;
+            }
+
+            if (status != CoreStatus.Found)
+            {
+                return Texts.Header + "\n" + (status == CoreStatus.Broken
+                    ? Texts.ReadFailed
+                    : Texts.CoreNotFound);
             }
 
             IList list;
@@ -1652,20 +2093,46 @@ namespace Bannerlord.ReinforcementTracker
             return sb.ToString();
         }
 
-        private static bool EnsureCore(Mission mission, float dt)
+        private enum CoreStatus
+        {
+            Found,
+            Inactive,
+            Broken,
+            Missing
+        }
+
+        // True when the Reinforcement System assembly is loaded, even if the
+        // current mission has no RS_Core behaviour.
+        private static bool IsRsLoaded()
+        {
+            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            for (int i = 0; i < assemblies.Length; i++)
+            {
+                if (assemblies[i].GetType(
+                    "Reinforcement_System.RS_Core", false) != null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static CoreStatus EnsureCore(Mission mission, float dt)
         {
             if (_core != null && _partiesField != null)
             {
-                return true;
+                return CoreStatus.Found;
             }
 
             _retryTimer -= dt;
             if (_retryTimer > 0f)
             {
-                return false;
+                return _coreStatus;
             }
 
             _retryTimer = 2f;
+            _coreBroken = false;
 
             try
             {
@@ -1692,6 +2159,7 @@ namespace Bannerlord.ReinforcementTracker
                             Log.Info("RS_Core found without candidateParties");
                         }
 
+                        _coreBroken = true;
                         continue;
                     }
 
@@ -1782,7 +2250,7 @@ namespace Bannerlord.ReinforcementTracker
                         (_traitScoreMethod != null) +
                         ", penalty=" +
                         (_powerPenaltyMethod != null));
-                    return true;
+                    return CoreStatus.Found;
                 }
             }
             catch (Exception ex)
@@ -1790,7 +2258,13 @@ namespace Bannerlord.ReinforcementTracker
                 Log.Error(ex);
             }
 
-            return false;
+            // RS is a hard dependency, so a missing assembly means it is not
+            // loaded; an assembly without RS_Core here means this mission type
+            // simply does not run it.
+            _coreStatus = _coreBroken
+                ? CoreStatus.Broken
+                : (IsRsLoaded() ? CoreStatus.Inactive : CoreStatus.Missing);
+            return _coreStatus;
         }
 
         private static object ReadRaw(Type t, object instance, string name)
@@ -2085,8 +2559,11 @@ namespace Bannerlord.ReinforcementTracker
             _layer = null;
             _vm = null;
             _screen = null;
+            _mission = null;
             _core = null;
             _partiesField = null;
+            _coreStatus = CoreStatus.Missing;
+            _coreBroken = false;
             _retryTimer = 0f;
             _refreshTimer = 0f;
             _keyRetryTimer = 0f;
@@ -2094,6 +2571,7 @@ namespace Bannerlord.ReinforcementTracker
             // Let the next battle log score failures again instead of
             // inheriting the suppression from this one.
             _scoreFailureLogged = false;
+            _diagDone = false;
 
             // Give the panel another chance in the next mission even if the
             // prefab failed to load once.

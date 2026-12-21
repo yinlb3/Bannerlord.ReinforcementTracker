@@ -51,6 +51,12 @@
     <string id="RT_SettingsTimerMode" text="倒計時顯示" />
     <string id="RT_SettingsShowState" text="显示增援状态" />
     <string id="RT_SettingsShowStateHint" text="显示每支候选部队按 RS 规则是否会增援。" />
+    <string id="RT_SettingsCompactRows" text="緊湊行數" />
+    <string id="RT_SettingsCompactRowsHint" text="緊湊視圖顯示的行數；按切換鍵展開。" />
+    <string id="RT_SettingsAutoShow" text="自動顯示" />
+    <string id="RT_SettingsAutoShowHint" text="戰鬥開始時自動顯示緊湊面板。" />
+    <string id="RT_SettingsGroupPanel" text="面板" />     <string id="RT_SettingsPanelHorizontal" text="水平位置" />     <string id="RT_SettingsPanelHorizontalHint" text="面板錨定在螢幕的哪一側。" />     <string id="RT_SettingsPanelVertical" text="垂直位置" />     <string id="RT_SettingsPanelVerticalHint" text="面板錨定在上邊還是下邊。" />     <string id="RT_SettingsPanelOffsetX" text="水平偏移" />     <string id="RT_SettingsPanelOffsetXHint" text="與錨定側的間距。" />     <string id="RT_SettingsPanelOffsetY" text="垂直偏移" />     <string id="RT_SettingsPanelOffsetYHint" text="與錨定邊的間距。" />     <string id="RT_SettingsPanelOpacity" text="背景不透明度" />     <string id="RT_SettingsPanelOpacityHint" text="數值越低，戰鬥畫面越透出來。" />
+    <string id="RT_SettingsGroupAdvanced" text="高級" />     <string id="RT_SettingsLogLevel" text="日誌級別" />     <string id="RT_SettingsLogLevelHint" text="簡要寫出每場戰鬥的部隊判定；全部另外寫出關係值、特質、兵員等詳細信息。" />
     <string id="RT_SettingsTimerModeHint" text="數值顯示具體時間，等級顯示即將/接近/較遠，隱藏則不顯示該欄。" />
     <string id="RT_SettingsAllSides" text="全部陣營" />
     <string id="RT_SettingsAllSidesHint" text="勾選後自動選中家族、友方、敵方。" />
@@ -83,7 +89,8 @@
     <string id="RT_SideEnemy" text="敵方" />
     <string id="RT_SideAttacker" text="進攻方" />
     <string id="RT_SideDefender" text="防守方" />
-    <string id="RT_ToggleHint" text="{KEY}：關閉 · {PREV}/{NEXT} 翻頁" />
+    <string id="RT_ToggleHint" text="{KEY}：展開/收起 · {PREV}/{NEXT} 翻頁" />
+    <string id="RT_ExpandHint" text="緊湊視圖，按 {KEY} 展開" />
     <string id="RT_FooterLegend" text="增援状态=按 RS 规则判定 · 假定无阵亡，按到达顺序推演" />
     <string id="RT_FooterLegendShare" text="内置常量（RS 参数未读取）" />
     <string id="RT_KeyCategory" text="援軍追蹤" />

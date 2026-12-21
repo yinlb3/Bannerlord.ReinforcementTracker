@@ -26,7 +26,8 @@ namespace Bannerlord.ReinforcementTracker
         private const int NextPageKeyValue = 502;
 
         public TrackerGameKeyContext()
-            : base(CategoryId, NextPageKeyValue + 1, GameKeyContextType.Default)
+            : base(CategoryId, NextPageKeyValue + 1,
+                GameKeyContextType.AuxiliarySerializedAndShownInOptions)
         {
             RegisterGameKey(
                 new GameKey(KeyId, ToggleKeyId, CategoryId, DefaultKey, CategoryId),

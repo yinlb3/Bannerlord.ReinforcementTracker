@@ -8,9 +8,12 @@ namespace Bannerlord.ReinforcementTracker
 {
     public class Main : MBSubModuleBase
     {
+        // HotKeyManager is not ready during OnSubModuleLoad, so the key
+        // category is registered on the first application tick.
+        private static bool _keysReady;
+
         protected override void OnSubModuleLoad()
         {
-            RegisterKeybindings();
             Log.Info("submodule loaded");
         }
 
@@ -25,6 +28,7 @@ namespace Bannerlord.ReinforcementTracker
             catch (Exception ex)
             {
                 Log.Error(ex);
+                _keysReady = false;
             }
         }
 
@@ -32,6 +36,12 @@ namespace Bannerlord.ReinforcementTracker
         {
             try
             {
+                if (!_keysReady)
+                {
+                    _keysReady = true;
+                    RegisterKeybindings();
+                }
+
                 Tracker.Tick(dt);
             }
             catch (Exception ex)
@@ -43,9 +53,37 @@ namespace Bannerlord.ReinforcementTracker
 
     internal static class Log
     {
-        private static readonly string FilePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "ReinforcementTracker.log");
+        private static readonly string FilePath = BuildPath();
+
+        // Mod logs live in Configs\ModLogs next to the other mods' logs,
+        // one timestamped file per game start.
+        private static string BuildPath()
+        {
+            string docs = Environment.GetFolderPath(
+                Environment.SpecialFolder.MyDocuments);
+            string dir = Path.Combine(
+                docs,
+                "Mount and Blade II Bannerlord",
+                "Configs",
+                "ModLogs");
+
+            try
+            {
+                Directory.CreateDirectory(dir);
+            }
+            catch
+            {
+                dir = Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData);
+            }
+
+            return Path.Combine(
+                dir,
+                "ReinforcementTracker_" +
+                DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".log");
+        }
+
+        public static int Level { get; set; }
 
         private static int _errorCount;
 

@@ -57,6 +57,64 @@ namespace Bannerlord.ReinforcementTracker
             HintText = "{=RT_SettingsShowStateHint}Show whether each candidate would join, as decided by the Reinforcement System rules.")]
         public bool ShowState { get; set; } = true;
 
+        [SettingPropertyGroup("{=RT_SettingsGroupColumns}Columns", GroupOrder = 0)]
+        [SettingPropertyInteger("{=RT_SettingsCompactRows}Compact rows",
+            1, 20, "0", Order = 4, RequireRestart = false,
+            HintText = "{=RT_SettingsCompactRowsHint}Rows shown while the panel is compact; press the toggle key to expand.")]
+        public int CompactRows { get; set; } = 5;
+
+        [SettingPropertyGroup("{=RT_SettingsGroupColumns}Columns", GroupOrder = 0)]
+        [SettingPropertyBool("{=RT_SettingsAutoShow}Show automatically",
+            Order = 5, RequireRestart = false,
+            HintText = "{=RT_SettingsAutoShowHint}Show the compact panel when a battle starts.")]
+        public bool AutoShow { get; set; } = true;
+
+        private static readonly string[] Horizontals =
+            { "Left", "Center", "Right" };
+        private static readonly string[] Verticals =
+            { "Top", "Center", "Bottom" };
+        private static readonly string[] LogLevels =
+            { "Off", "Brief", "Full" };
+
+        [SettingPropertyGroup("{=RT_SettingsGroupAdvanced}Advanced", GroupOrder = 4)]
+        [SettingPropertyDropdown("{=RT_SettingsLogLevel}Log level",
+            Order = 0, RequireRestart = false,
+            HintText = "{=RT_SettingsLogLevelHint}Brief writes the first parties of each battle; Full writes every party and its score details.")]
+        public Dropdown<string> LogLevel { get; set; } =
+            new Dropdown<string>(LogLevels, 0);
+
+        [SettingPropertyGroup("{=RT_SettingsGroupPanel}Panel", GroupOrder = 3)]
+        [SettingPropertyDropdown("{=RT_SettingsPanelHorizontal}Horizontal position",
+            Order = 0, RequireRestart = false,
+            HintText = "{=RT_SettingsPanelHorizontalHint}Side of the screen the panel is anchored to.")]
+        public Dropdown<string> PanelHorizontal { get; set; } =
+            new Dropdown<string>(Horizontals, 2);
+
+        [SettingPropertyGroup("{=RT_SettingsGroupPanel}Panel", GroupOrder = 3)]
+        [SettingPropertyDropdown("{=RT_SettingsPanelVertical}Vertical position",
+            Order = 1, RequireRestart = false,
+            HintText = "{=RT_SettingsPanelVerticalHint}Top or bottom edge the panel is anchored to.")]
+        public Dropdown<string> PanelVertical { get; set; } =
+            new Dropdown<string>(Verticals, 0);
+
+        [SettingPropertyGroup("{=RT_SettingsGroupPanel}Panel", GroupOrder = 3)]
+        [SettingPropertyInteger("{=RT_SettingsPanelOffsetX}Horizontal offset",
+            0, 600, "0", Order = 2, RequireRestart = false,
+            HintText = "{=RT_SettingsPanelOffsetXHint}Distance from the anchored side.")]
+        public int PanelOffsetX { get; set; } = 40;
+
+        [SettingPropertyGroup("{=RT_SettingsGroupPanel}Panel", GroupOrder = 3)]
+        [SettingPropertyInteger("{=RT_SettingsPanelOffsetY}Vertical offset",
+            0, 600, "0", Order = 3, RequireRestart = false,
+            HintText = "{=RT_SettingsPanelOffsetYHint}Distance from the anchored edge.")]
+        public int PanelOffsetY { get; set; } = 40;
+
+        [SettingPropertyGroup("{=RT_SettingsGroupPanel}Panel", GroupOrder = 3)]
+        [SettingPropertyInteger("{=RT_SettingsPanelOpacity}Background opacity",
+            0, 100, "0", Order = 4, RequireRestart = false,
+            HintText = "{=RT_SettingsPanelOpacityHint}Lower values let the battle show through.")]
+        public int PanelOpacityPercent { get; set; } = 40;
+
         [SettingPropertyGroup("{=RT_SettingsGroupSides}Sides", GroupOrder = 1)]
         [SettingPropertyBool("{=RT_SettingsAllSides}All sides",
             Order = 0, RequireRestart = false,

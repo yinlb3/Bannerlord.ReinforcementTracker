@@ -1,4 +1,5 @@
 // Reinforcement Tracker - shows the key category in Options > Keybindings.
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -27,7 +28,8 @@ namespace Bannerlord.ReinforcementTracker
             _harmony.PatchAll(typeof(KeybindPatch).Assembly);
         }
 
-        [HarmonyPatch(typeof(OptionsProvider), "GetGameKeyCategoriesList")]
+        [HarmonyPatch(typeof(OptionsProvider), "GetGameKeyCategoriesList",
+            new Type[] { typeof(bool) })]
         [HarmonyPostfix]
         private static void AddCategory(ref IEnumerable<string> __result)
         {
