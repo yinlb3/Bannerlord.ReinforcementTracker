@@ -25,7 +25,7 @@
     <ModuleId>Bannerlord.ReinforcementTracker</ModuleId>
     <AssemblyName>$(ModuleId)</AssemblyName>
     <RootNamespace>$(ModuleId)</RootNamespace>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <!-- Game build the reference assemblies come from and the deploy
          targets by default. -->
     <BannerlordReferenceVersion>1.5.7.125802</BannerlordReferenceVersion>

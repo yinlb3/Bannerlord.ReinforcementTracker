@@ -159,9 +159,15 @@ namespace Bannerlord.ReinforcementTracker
 
             _keyWasDown = down;
 
-            if (_vm != null && _vm.IsVisible)
+            if (_vm != null)
             {
-                HandlePageKeys();
+                // Auto-show runs before RS has installed its mission behavior,
+                // so a hidden panel must keep probing to bind later in the
+                // same battle instead of staying hidden for good.
+                if (_vm.IsVisible)
+                {
+                    HandlePageKeys();
+                }
 
                 _refreshTimer -= dt;
                 if (_refreshTimer <= 0f)
